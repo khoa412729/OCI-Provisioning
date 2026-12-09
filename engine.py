@@ -172,8 +172,10 @@ class OCI:
         require(plan_is_safe(self.log(job)), 'PLAN_NOT_SAFE')
     def quota(self):
         values = {}
-        for key, service, limit in [('cpu','compute','standard-a1-core-count'),('ram','compute','standard-a1-memory-count'),('storage','block-storage','total-storage-gb')]:
-            r = self.limits.get_resource_availability(service,limit,self.root,availability_domain=self.ad).data
+        for key, service, limit, scope in [('cpu','compute','standard-a1-core-regional-count','REGION'),('ram','compute','standard-a1-memory-regional-count','REGION'),('storage','block-storage','total-storage-gb','AD')]:
+            # Regional A1 limits are numeric; AD limits can be Dynamic.
+            kwargs = {'availability_domain': self.ad} if scope == 'AD' else {}
+            r = self.limits.get_resource_availability(service,limit,self.root,**kwargs).data
             values[key] = (r.used,r.available)
         check_limits(values)
         audit('SERVICE_LIMITS_PASS')
