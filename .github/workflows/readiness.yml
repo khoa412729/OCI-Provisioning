@@ -1,0 +1,37 @@
+name: OCI readiness audit (read only)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/readiness.yml', 'readiness_audit.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: oci-ai-runtime-01
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: vars.OCI_APPLY_ENABLED == 'false' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: oci-monitor
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Run read-only audit
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_KEY_CONTENT: ${{ secrets.OCI_PRIVATE_KEY }}
+          OCI_AD: ${{ vars.OCI_AD }}
+        run: python3 readiness_audit.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: readiness-audit-${{ github.run_id }}
+          path: audit.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
