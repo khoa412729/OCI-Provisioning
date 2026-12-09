@@ -14,4 +14,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
-      - run: python3 -m py_compile engine.py history_guard.py
+      - run: python3 -m py_compile engine.py history_guard.py scope_audit.py readiness_audit.py plan_audit.py

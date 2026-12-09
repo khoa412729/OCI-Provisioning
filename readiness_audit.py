@@ -4,6 +4,7 @@ import re
 from datetime import datetime, timezone
 import sys
 import scope_audit
+import plan_audit
 
 def main():
     c=OCI()
@@ -81,6 +82,8 @@ def main():
         check('historical_plan_source_hash',lambda: require(c.hash_response(c.rm.get_job_tf_config(plan.id))==APPROVED_TF,'PLAN_HASH_MISMATCH'))
         check('historical_plan_log',lambda: require(plan_is_safe(c.log(plan.id)),'PLAN_NOT_SAFE'))
         check('production_plan_guard',lambda: c.verify_plan(stack,plan.id))
+        check('historical_structured_plan',lambda: plan_audit.inspect(c,stack,plan.id))
+        check('read_only_decision',lambda: plan_audit.read_only_decision(c,stack))
         audit('READ_OK',operation='get_job')
         return {'plan_detail_read':True,'plan_age_hours':round((datetime.now(timezone.utc)-plan.time_created).total_seconds()/3600,2),'fresh_plan_required_before_apply':True}
     check('stack_and_existing_plan',stack_plan)
