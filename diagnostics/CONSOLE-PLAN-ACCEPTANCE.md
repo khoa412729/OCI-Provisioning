@@ -1,0 +1,3 @@
+# Console PLAN acceptance — 2026-12-09
+
+Owner console PLAN created 07:45:20.124 UTC succeeded. Live scoped API 11:54 UTC: three jobs, no new Apply. Job source hash and variables match pinned stack, log and structured JSON PASS: exactly one create-only A1 2 OCPU/12 GB, 50 GB/10 VPU, expected compartment/AD/subnet/image/public IPv4/no NSGs. Live preflight PASS; no instances or volumes, quotas and network correct, zero usage/cost rows through midnight UTC (reporting lag unresolved). Internal 120-minute freshness guard rejected age 249.2 minutes. Status PASS_STRUCTURED_PLAN_LIMITED_SCOPE / BLOCKED_FRESHNESS. No new submission or Apply, no override. Automated IAM denial and writer isolation remain unresolved. Capacity not rechecked in this turn.
