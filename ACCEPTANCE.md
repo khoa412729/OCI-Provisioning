@@ -43,3 +43,11 @@ Known limitations: dependencies pinned at SDK top-level only; adapter tests use 
 - Audit artifact: ID 16240450748, digest `sha256:15f3aa10721e18d3ec630c4d10198c2c4e2d7c513a7a5973842c369c6a1790a3`, expires 2026-12-23T02:04:03Z.
 - Cron remains `7,37 * * * *` UTC. Configured window ends 2026-12-23 02:00 UTC. First run was push-triggered, not a scheduled-event run; recurring schedule delivery not yet independently verified. The expiry gate prevents further OCI calls after the window but does not itself disable the GitHub workflow. Actions budget remains owner-controlled.
 - No new OCI permissions, no provisioning workflow activation, no Apply, no instance launch. Acceptance: `PASS_LIVE_MONITOR_FIRST_RUN_LIMITED_SCOPE`.
+
+## Owner Console evidence — 2026-12-09
+
+- User-provided screenshots: Singapore root compartment Compute Instances, Block Volumes and Boot Volumes lists empty. Scope is root only, not a tenancy-wide inventory.
+- Compute Limits at Wxds:AP-SINGAPORE-1-AD-1: `standard-a1-core-count` and `standard-a1-memory-count` both Active, usage 0, service limit and available shown as Dynamic. Expanded rows explicitly refer to `standard-a1-core-regional-count` and `standard-a1-memory-regional-count`. Regional numeric limits not yet observed. Do not interpret Dynamic as unlimited or zero.
+- Billing screenshots: Universal Credits subscription displays SGD 400 and expiry 2027-01-06; UI offers upgrade to a paid account, consistent with trial. Cost Analysis for Dec 1–9 UTC displays no recorded costs and warns of ~24h reporting latency. This is not verified monthly usage or an exhaustive billing guarantee.
+- Oracle Always Free documentation reviewed 2026-12-09: 1500 OCPU-hours, 9000 GB-hours, 200 GB combined boot/block storage in home region. See https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm .
+- Next gate: obtain regional numeric limits and independently verify live read-only API access; preserve Apply disabled. No additional IAM rights or resources created in this review.
