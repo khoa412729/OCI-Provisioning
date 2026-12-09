@@ -101,3 +101,5 @@ if __name__=='__main__':
     sys.exit(main())
 
 # Revalidate corrected scope scalar parser.
+
+# Remove duplicate tail and verify final source.
