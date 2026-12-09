@@ -77,3 +77,6 @@ Chạy CI, xác nhận không có secrets trong code và kiểm tra hạn mức 
 ## Local tests
 
 `python -m unittest discover -s tests -v` (stdlib only, no network). `python engine.py hash-stack <Oracle-stack.zip>` to verify the reviewed main.tf fingerprint. Do not run provision locally unless all activation gates are satisfied; GitHub history/concurrency protections are not applied when running directly from a terminal.
+
+
+**Execution boundary:** private GitHub Free environment protection is not established. See OWNER_SETUP.md latest correction and owner_diagnostic.py. No write credentials or activation until a supported secure boundary is verified.
