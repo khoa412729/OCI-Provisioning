@@ -117,6 +117,11 @@ class DecisionTests(unittest.TestCase):
     def test_unsafe_plan(self): self.assertEqual(self.d([job()],log='bad'),'STOP_UNSAFE_PLAN')
     def test_failed_capacity(self): self.assertEqual(self.d([job('APPLY','FAILED')],log='Error: Out of host capacity'),'PLAN')
     def test_failed_other(self): self.assertEqual(self.d([job('APPLY','FAILED')],log='Error: unauthorized'),'STOP_UNEXPECTED_JOB')
+    def test_future_plan(self): self.assertEqual(self.d([job(age=-1)]),'STOP_UNEXPECTED_JOB')
+    def test_duplicate_job(self): self.assertEqual(self.d([job(),job()]),'STOP_UNEXPECTED_JOB')
+    def test_ambiguous_latest(self):
+        other=job(); other.id='job2'
+        self.assertEqual(self.d([job(),other]),'STOP_UNEXPECTED_JOB')
     def test_destroy(self): self.assertEqual(self.d([job('DESTROY')]),'STOP_UNEXPECTED_JOB')
     def test_cancel(self): self.assertEqual(self.d([job('PLAN','CANCELED')]),'STOP_UNEXPECTED_JOB')
 
@@ -166,6 +171,20 @@ class RunTests(unittest.TestCase):
             clock.now.return_value=NOW
             with self.assertRaises(e.Blocked): e.run('provision',NOW,self.env,self.factory)
         self.client.submit.assert_not_called()
+    def test_plan_ages_out_before_submit(self):
+        self.client.jobs.return_value=[job(age=1.99)]
+        with patch('engine.datetime',wraps=e.datetime) as clock:
+            clock.now.return_value=NOW+timedelta(minutes=1)
+            with self.assertRaisesRegex(e.Blocked,'PLAN_STALE_AT_SUBMIT'):
+                e.run('provision',NOW,self.env,self.factory)
+            self.client.submit.assert_not_called()
+    def test_operation_change_blocks(self):
+        self.client.jobs.side_effect=[[job()],[job('APPLY')]]
+        with patch('engine.datetime',wraps=e.datetime) as clock:
+            clock.now.return_value=NOW
+            with self.assertRaisesRegex(e.Blocked,'CONCURRENT_CHANGE'):
+                e.run('provision',NOW,self.env,self.factory)
+            self.client.submit.assert_not_called()
     def test_existing_blocks(self):
         self.client.instances.return_value=[NS(lifecycle_state='PROVISIONING')]
         self.assertEqual(e.run('provision',NOW,self.env,self.factory),'STOP_INSTANCE_EXISTS');self.client.submit.assert_not_called()

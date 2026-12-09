@@ -112,7 +112,11 @@ def decision(jobs, instances, read_log, now):
         return 'WAIT_JOB', None
     if not jobs:
         return 'PLAN', None
+    if len({j.id for j in jobs}) != len(jobs) or any(j.time_created > now for j in jobs):
+        return 'STOP_UNEXPECTED_JOB', None
     latest = max(jobs, key=lambda j: j.time_created)
+    if sum(j.time_created == latest.time_created for j in jobs) != 1:
+        return 'STOP_UNEXPECTED_JOB', None
     # A destructive/foreign job is never automatically followed by a new plan.
     if latest.operation == 'PLAN' and latest.lifecycle_state == 'SUCCEEDED':
         if not plan_is_safe(read_log(latest.id)):
@@ -158,7 +162,7 @@ class OCI:
         return self.all(self.rm.list_jobs, stack_id=stack)
     def instances(self):
         # Stack's reviewed main.tf targets root. Quotas separately cover the AD.
-        return self.all(self.compute.list_instances,self.root,display_name=NAME)
+        return self.all(self.compute.list_instances,self.root)
     def log(self, job):
         data = self.rm.get_job_logs_content(job).data
         if isinstance(data,str):
@@ -225,7 +229,15 @@ def run(mode, now, env, adapter_factory=OCI):
     check_approval(a, datetime.now(timezone.utc), stack, start)
     require(within_window(start,datetime.now(timezone.utc)), 'WINDOW_CLOSED')
     new_jobs, new_instances = client.jobs(stack), client.instances()
-    require({(j.id,j.lifecycle_state) for j in jobs} == {(j.id,j.lifecycle_state) for j in new_jobs} and not any(i.lifecycle_state != 'TERMINATED' for i in new_instances),'CONCURRENT_CHANGE')
+    def snapshot(rows):
+        return sorted((j.id,j.operation,j.lifecycle_state,j.time_created) for j in rows)
+    require(snapshot(jobs) == snapshot(new_jobs) and not any(i.lifecycle_state != 'TERMINATED' for i in new_instances),'CONCURRENT_CHANGE')
+    # Check again at the final boundary; a Plan can expire during live checks.
+    final_now = datetime.now(timezone.utc)
+    check_approval(a,final_now,stack,start)
+    require(within_window(start,final_now),'WINDOW_CLOSED')
+    if op == 'APPLY':
+        require(timedelta(0) <= final_now-pred.time_created <= timedelta(hours=2),'PLAN_STALE_AT_SUBMIT')
     client.submit(stack,op,pred,start)
     return op+'_SUBMITTED'
 
