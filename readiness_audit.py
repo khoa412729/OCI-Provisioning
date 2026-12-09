@@ -1,5 +1,6 @@
 """Read-only readiness evidence. Never creates jobs or resources."""
-from engine import OCI, audit, require, Blocked
+from engine import OCI, audit, require, Blocked, APPROVED_TF, REGION, plan_is_safe
+import re
 from datetime import datetime, timezone
 import sys
 
@@ -43,8 +44,22 @@ def main():
         audit('READ_START',operation='verify_stack')
         current=c.rm.get_stack(stack).data
         audit('STACK_VARIABLE_COUNT',count=len(current.variables or {}))
-        c.verify_stack(stack)
-        audit('READ_OK',operation='verify_stack')
+        require(current.display_name=='ai-runtime-01-stack' and current.compartment_id==c.root and current.lifecycle_state=='ACTIVE','STACK_SCOPE')
+        variables=current.variables or {}
+        # Do not log variable values or unrecognized names.
+        allowed={'tenancy_ocid':c.root,'tenancy':c.root,'compartment_ocid':c.root,'region':REGION}
+        known=sorted(k for k in variables if k in allowed)
+        unknown=len(variables)-len(known)
+        matches=all(variables[k]==allowed[k] for k in known)
+        audit('STACK_VARIABLE_REVIEW',known_keys=known,unknown_count=unknown,scope_values_match=matches)
+        def stack_hash():
+            require(c.hash_response(c.rm.get_stack_tf_config(stack))==APPROVED_TF,'STACK_HASH_MISMATCH')
+        check('stack_source_hash',stack_hash)
+        def variables_review():
+            require(not unknown and matches,'VARIABLE_SCOPE_REVIEW_REQUIRED')
+            return {'reserved_scope_variables_only':True}
+        check('stack_variable_scope',variables_review)
+        audit('READ_OK',operation='get_stack')
         audit('READ_START',operation='list_jobs')
         jobs=c.jobs(stack)
         audit('READ_OK',operation='list_jobs')
@@ -55,9 +70,16 @@ def main():
         require(bool(plans),'NO_SUCCESSFUL_PLAN')
         plan=max(plans,key=lambda j:j.time_created)
         audit('READ_START',operation='verify_plan')
-        c.verify_plan(stack,plan.id)
-        audit('READ_OK',operation='verify_plan')
-        return {'plan_verified':True,'plan_age_hours':round((datetime.now(timezone.utc)-plan.time_created).total_seconds()/3600,2),'fresh_plan_required_before_apply':True}
+        detail=c.rm.get_job(plan.id).data
+        require(detail.stack_id==stack and detail.operation=='PLAN' and detail.lifecycle_state=='SUCCEEDED','PLAN_SCOPE')
+        def plan_variables():
+            require(isinstance(detail.variables,dict),'PLAN_VARIABLES_UNAVAILABLE')
+            require(detail.variables==variables,'PLAN_VARIABLES_MISMATCH')
+        check('historical_plan_variables',plan_variables)
+        check('historical_plan_source_hash',lambda: require(c.hash_response(c.rm.get_job_tf_config(plan.id))==APPROVED_TF,'PLAN_HASH_MISMATCH'))
+        check('historical_plan_log',lambda: require(plan_is_safe(c.log(plan.id)),'PLAN_NOT_SAFE'))
+        audit('READ_OK',operation='get_job')
+        return {'plan_detail_read':True,'plan_age_hours':round((datetime.now(timezone.utc)-plan.time_created).total_seconds()/3600,2),'fresh_plan_required_before_apply':True}
     check('stack_and_existing_plan',stack_plan)
     audit('READINESS_SUMMARY',blocked=failures,apply_authorized=False,billing_verified=False,network_verified=False,provisioning_iam_verified=False)
     return int(bool(failures))
