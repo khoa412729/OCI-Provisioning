@@ -85,6 +85,11 @@ def check_approval(a, now, stack_id, start):
     require(issued <= now < expires <= issued + timedelta(hours=24), 'APPROVAL_STALE')
     require(type(a.get('boot_gb')) is int and 0 < a['boot_gb'] <= BOOT, 'BOOT_SIZE')
 
+def verify_scope_variables(values, root):
+    # The three reserved values were verified against the live historical Plan.
+    expected={'compartment_ocid':root,'tenancy_ocid':root,'region':REGION}
+    require(isinstance(values,dict) and values==expected,'STACK_VARIABLES_CHANGED')
+
 def check_limits(values):
     # Service quota is not billing usage; independent owner billing evidence required.
     for key, need, cap in [('cpu',OCPU,OCPU),('ram',RAM,RAM),('storage',BOOT,200)]:
@@ -156,11 +161,14 @@ class OCI:
         return self.all(self.compute.list_instances,self.root,display_name=NAME)
     def log(self, job):
         data = self.rm.get_job_logs_content(job).data
-        return (data if isinstance(data,bytes) else data.content).decode('utf-8',errors='strict')
+        if isinstance(data,str):
+            return data
+        raw=data if isinstance(data,bytes) else data.content
+        return raw.decode('utf-8',errors='strict')
     def verify_stack(self, stack):
         s = self.rm.get_stack(stack).data
         require(s.display_name == 'ai-runtime-01-stack' and s.compartment_id == self.root and s.lifecycle_state == 'ACTIVE', 'STACK_SCOPE')
-        require(not s.variables, 'STACK_VARIABLES_CHANGED')
+        verify_scope_variables(s.variables,self.root)
         require(self.hash_response(self.rm.get_stack_tf_config(stack)) == APPROVED_TF, 'STACK_HASH_MISMATCH')
     @staticmethod
     def hash_response(r):
@@ -168,6 +176,7 @@ class OCI:
     def verify_plan(self, stack, job):
         j = self.rm.get_job(job).data
         require(j.stack_id == stack and j.operation == 'PLAN' and j.lifecycle_state == 'SUCCEEDED', 'PLAN_SCOPE')
+        verify_scope_variables(j.variables,self.root)
         require(self.hash_response(self.rm.get_job_tf_config(job)) == APPROVED_TF, 'PLAN_HASH_MISMATCH')
         require(plan_is_safe(self.log(job)), 'PLAN_NOT_SAFE')
     def quota(self):
