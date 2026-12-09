@@ -51,3 +51,9 @@ Known limitations: dependencies pinned at SDK top-level only; adapter tests use 
 - Billing screenshots: Universal Credits subscription displays SGD 400 and expiry 2027-01-06; UI offers upgrade to a paid account, consistent with trial. Cost Analysis for Dec 1–9 UTC displays no recorded costs and warns of ~24h reporting latency. This is not verified monthly usage or an exhaustive billing guarantee.
 - Oracle Always Free documentation reviewed 2026-12-09: 1500 OCPU-hours, 9000 GB-hours, 200 GB combined boot/block storage in home region. See https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm .
 - Next gate: obtain regional numeric limits and independently verify live read-only API access; preserve Apply disabled. No additional IAM rights or resources created in this review.
+
+## Regional service limit Console evidence — 2026-12-09
+
+- Singapore root, `standard-a1-core-regional-count`: limit 16, used 0, available 16; `standard-a1-memory-regional-count`: limit 96 GB, used 0, available 96 GB. Both Active. These are trial service quotas, not Always Free entitlements or physical capacity.
+- Engine quota scope corrected in commit `8c2de60ccddbd57b031068e06ff1accff5fa8023`: regional CPU/RAM calls omit AD; storage remains AD-scoped. Official SDK: https://docs.oracle.com/en-us/iaas/tools/python/latest/api/limits/client/oci.limits.LimitsClient.html ; block storage scope: https://docs.oracle.com/en-us/iaas/Content/Quotas/Concepts/resourcequotas_topic-Block_Volume_Quotas.htm . Free caps remain 2/12/200, and approval is still mandatory. API verification pending.
+- Next minimal IAM step: separate read-only policy `Allow group ai-provisioners to read resource-availability in tenancy` (Oracle service limits documentation). No create, update or delete permissions for compute or Resource Manager. No change to Apply lock. Billing freshness, broader IAM review and network security remain blockers.
