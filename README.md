@@ -1,12 +1,13 @@
 # OCI Capacity-aware Auto Provisioning — v0.1.0
 
-**Status: OFFLINE_TESTED / LIVE_VALIDATION_PENDING / APPLY_DISABLED.**
+**Status: BLOCKED_NETWORK_BILLING_LIVE_READ_ONLY / APPLY_DISABLED.** Latest runtime and 80/80 regression evidence: ACCEPTANCE.md; resume from HANDOFF.md.
 
 Dùng lại Oracle Resource Manager stack `ai-runtime-01-stack` đã tạo và Plan thành công. Không sao chép Terraform, không tạo lại VCN, không đưa OCID, SSH key hay API key thật vào Git. Tài nguyên đích duy nhất: `ai-runtime-01`, Singapore AD-1, A1.Flex 2 OCPU / 12 GB, public IPv4, boot mặc định đã được xem trên Console. `main.tf` trong ZIP đã cung cấp được pin bằng SHA-256; mọi thay đổi phải được review lại trước khi sửa pin. Log Plan ngày 08/12/2026 có `1 to add, 0 to change, 0 to destroy`.
 
 ## Bố cục
 
 - `engine.py`: Capacity Monitor, Retry Controller, Cost Guard, Idempotency Guard, Audit Log, OCI SDK adapter. Một bước điều phối mỗi lần chạy; không sleep chờ capacity.
+- `scope_audit.py`, `readiness_audit.py`: read-only live evidence probes; never authorize Apply.
 - `history_guard.py`: circuit breaker theo lịch sử workflow trong cửa sổ đã kích hoạt; chỉ đọc Actions API.
 - `.github/workflows/ci.yml`: kiểm thử không dùng credentials.
 - `.github/workflows/capacity.yml`: cron phút 7 và 37 mỗi giờ, bị vô hiệu ở cấp job cho tới khi `OCI_MONITOR_ENABLED=true`. Chỉ gọi Capacity Report, không gọi CreateJob.
