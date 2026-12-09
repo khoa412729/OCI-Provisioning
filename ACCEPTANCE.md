@@ -1,6 +1,6 @@
 # Acceptance — v0.1.0
 
-Status: **PASS_LIVE_MONITOR_FIRST_RUN_LIMITED_SCOPE** (live capacity monitoring verified; provisioning not authorized). The original ZIP and log were read in the initial build runtime; no credentials were requested or used. Local regression suite was rerun on 2026-12-09 before publication.
+Status: **PASS_LIVE_READ_ONLY_READINESS_LIMITED_SCOPE** (read-only readiness verified; provisioning not authorized). The original ZIP and log were read in the initial build runtime; no credentials were requested or used. Local regression suite was rerun on 2026-12-09 before publication.
 
 | Check | Result |
 |---|---|
@@ -69,3 +69,12 @@ Known limitations: dependencies pinned at SDK top-level only; adapter tests use 
 
 - Owner confirmed adding read-only readiness policy. Run 48222323673 initially blocked on inventory HTTP 404 and SDK TypeError; commit 60b419af3fe209f3572b9a9959f7e933860f0bba corrected list_stacks keyword arguments and added per-operation diagnostics. Run 48222561100 confirmed compartments, instances and stack listing, exposed storage signature TypeError and STACK_VARIABLES_CHANGED. Commit a8fe67ce852dca4fa98e7aeded89496b11eb8cc4 corrected storage keyword arguments and added variable count only (no values logged).
 - [Run 48222714052](https://github.com/khoa412729/OCI-Provisioning/actions/runs/48222714052), job 148026668430 at 03:41 UTC: home_region PASS; service_quota PASS; inventory PASS (1 compartment, 0 instances, 0 boot volumes, 0 block volumes within checked Singapore scope). Exactly one matching active stack found; GetStack returned 3 variables. Existing guard blocked with STACK_VARIABLES_CHANGED. Stack hash and historical Plan verification not reached. Do not assume actual drift: the original guard expected an empty variable map; baseline for nonempty variables requires review before any pinning. No weakening of guard, no OCI mutation, no Apply. Billing, network and provisioning IAM remain unverified. Status: BLOCKED_STACK_VARIABLE_REVIEW.
+
+## Reserved-variable and historical Plan guard remediation — 2026-12-09
+
+- Diagnostic run 48223118956 confirmed exactly the reserved variables compartment_ocid, tenancy_ocid and region, matching root tenancy and ap-singapore-1; zero unknown keys. Historical Plan variables matched the live stack, and both Terraform source hashes matched the reviewed pin. Log decoding initially failed with AttributeError.
+- Engine fix 5b0878b6787d27b46ebceeac7f0bc1453d530ec8 enforces the exact three-variable map in both production stack and Plan guards and handles string/byte log responses. New regression tests in fb981ff4d047537208fa64c04430fa2ad9ca1dc6.
+- Verified source baseline b4297752d963e7bd100752fbc18b9a4fc7ccafe1: [CI run 48223328093](https://github.com/khoa412729/OCI-Provisioning/actions/runs/48223328093), 77/77 tests and compilation PASS.
+- [Readiness run 48223328069](https://github.com/khoa412729/OCI-Provisioning/actions/runs/48223328069), job 148028728032, completed successfully at 03:46 UTC. Actual API: home region, quota, empty Singapore inventory, stack variable scope, source hash, production stack guard, historical Plan variables/source hash/log and production Plan guard all PASS. Job inventory: 2 jobs, 1 failed, 0 active; no successful Apply. Historical Plan age 14.58 hours; fresh Plan required before any Apply. READINESS_SUMMARY: blocked=[], apply_authorized=false, billing_verified=false, network_verified=false, provisioning_iam_verified=false.
+- Audit artifact ID 16245589427, digest `sha256:1a90b11e668325d609ab1cba9280cc3dcd2ac7993856afa1da443c21138776b7`.
+- Status: PASS_LIVE_READ_ONLY_READINESS_LIMITED_SCOPE. This is not authorization to Apply. Remaining gates are recorded in ROADMAP.md and HANDOFF.md. No OCI mutations or new IAM grants in the remediation.
