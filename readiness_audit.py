@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import sys
 import scope_audit
 import plan_audit
+import bounded_autonomy
 
 def main():
     c=OCI()
@@ -98,6 +99,13 @@ def main():
     check('image_boot_read_evidence',lambda: scope_probe(scope_audit.image))
     check('monthly_usage_read_evidence',lambda: scope_audit.usage(c,'USAGE'))
     check('monthly_cost_read_evidence',lambda: scope_audit.usage(c,'COST'))
+    # Reuse the exact machine preflight used before future provisioning submissions.
+    def autonomous_preflight():
+        stacks=c.all(c.rm.list_stacks,compartment_id=c.root,display_name='ai-runtime-01-stack')
+        active=[x for x in stacks if x.lifecycle_state=='ACTIVE']
+        require(len(active)==1,'STACK_NOT_UNIQUE')
+        return bounded_autonomy.live_preflight(c,active[0].id)
+    check('autonomy_machine_preflight',autonomous_preflight)
     audit('READINESS_SUMMARY',blocked=failures,apply_authorized=False,billing_verified=False,network_verified=False,provisioning_iam_verified=False)
     return int(bool(failures))
 if __name__=='__main__':

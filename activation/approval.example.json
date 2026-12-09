@@ -14,5 +14,8 @@
   "boot_and_image_verified": false,
   "network_security_verified": false,
   "single_writer_verified": false,
-  "github_budget_verified": false
+  "github_budget_verified": false,
+  "activation_approved": false,
+  "production_dry_run_verified": false,
+  "structured_plan_verified": false
 }

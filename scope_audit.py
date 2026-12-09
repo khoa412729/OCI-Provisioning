@@ -76,7 +76,7 @@ def network(c, text):
     nsg_lines=re.findall(r'(?m)^\s*nsg_ids\s*=.*$',text)
     nsg_state='ABSENT_IN_PINNED_SOURCE' if not nsg_lines else 'REVIEW_REQUIRED'
     igws=c.all(net.list_internet_gateways,compartment_id=vcn.compartment_id,vcn_id=vcn.id)
-    audit('NETWORK_EVIDENCE',security_list_count=len(sub.security_list_ids),
+    facts_out=dict(security_list_count=len(sub.security_list_ids),
           ingress_classes={k:classes.count(k) for k in sorted(set(classes))},
           nsg_source=nsg_state,public_ip_prohibited=sub.prohibit_public_ip_on_vnic,
           route_count=len(route.route_rules),internet_gateway_count=len(igws),
@@ -84,7 +84,8 @@ def network(c, text):
           ingress_rules=facts,
           default_ipv4_route_to_enabled_gateway=any(r.destination=='0.0.0.0/0' and r.network_entity_id in {g.id for g in igws if g.is_enabled is True} for r in route.route_rules),
           network_verified=False)
-    return {'facts_read':True,'owner_ssh_source_and_effective_rules_review_required':True}
+    audit('NETWORK_EVIDENCE',**facts_out)
+    return dict(facts_out,facts_read=True,owner_ssh_source_and_effective_rules_review_required=True)
 
 def image(c,text):
     image_id=literal(text,'source_id')
@@ -102,7 +103,7 @@ def image(c,text):
           source_vpu=source_scalar(text,'boot_volume_vpus_per_gb'),
           source_run_command_disabled=source_scalar(text,'is_management_disabled'),
           boot_image_verified=False)
-    return {'facts_read':True,'always_free_image_and_boot_review_required':True}
+    return {'facts_read':True,'image_available':im.lifecycle_state=='AVAILABLE','always_free_image_and_boot_review_required':True}
 
 def usage(c, query):
     now=datetime.now(timezone.utc)

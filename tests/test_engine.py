@@ -19,7 +19,7 @@ def job(op='PLAN',state='SUCCEEDED',age=0):
 
 def approval():
     a = dict(stack_id=STACK,tf_sha256=e.APPROVED_TF,region=e.REGION,window_start=START.isoformat(),issued_at=START.isoformat(),expires_at=(NOW+timedelta(hours=1)).isoformat(),boot_gb=50)
-    for k in ('credentials_verified','iam_verified','always_free_verified','no_upgrade_verified','monthly_usage_verified','boot_and_image_verified','network_security_verified','single_writer_verified','github_budget_verified'):
+    for k in ('credentials_verified','iam_verified','always_free_verified','no_upgrade_verified','monthly_usage_verified','boot_and_image_verified','network_security_verified','single_writer_verified','github_budget_verified','activation_approved','production_dry_run_verified','structured_plan_verified'):
         a[k] = True
     return a
 
@@ -161,6 +161,11 @@ class RunTests(unittest.TestCase):
             clock.now.return_value=NOW
             self.assertEqual(e.run('provision',NOW,self.env,self.factory),'APPLY_SUBMITTED')
         self.client.submit.assert_called_once(); self.assertEqual(self.client.submit.call_args.args[1],'APPLY')
+    def test_live_preflight_blocks_submit(self):
+        self.client.verify_live_pre_submit.side_effect=e.Blocked('LIVE_GATE')
+        with self.assertRaisesRegex(e.Blocked,'LIVE_GATE'):
+            e.run('provision',NOW,self.env,self.factory)
+        self.client.submit.assert_not_called()
     def test_plan_success_path(self):
         self.client.jobs.return_value=[]
         with patch('engine.datetime',wraps=e.datetime) as clock:

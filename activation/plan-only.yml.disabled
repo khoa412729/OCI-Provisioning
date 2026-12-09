@@ -1,0 +1,57 @@
+# PLAN ONLY. Not registered until owner enables isolated plan identity and approval.
+name: OCI Scoped Plan Only
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: oci-ai-runtime-01
+  cancel-in-progress: false
+jobs:
+  plan:
+    if: vars.OCI_PLAN_ENABLED == 'true' && vars.OCI_APPLY_ENABLED == 'false' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: oci-plan
+    env:
+      OCI_WINDOW_START: ${{ vars.OCI_WINDOW_START }}
+      OCI_AD: ${{ vars.OCI_AD }}
+      OCI_STACK_ID: ${{ vars.OCI_STACK_ID }}
+      OCI_PLAN_ENABLED: ${{ vars.OCI_PLAN_ENABLED }}
+      OCI_APPLY_ENABLED: ${{ vars.OCI_APPLY_ENABLED }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OCI_WORKFLOW_FILE: plan-only.yml
+        run: |
+          set +e
+          python3 history_guard.py
+          rc=$?
+          set -e
+          if [ "$rc" = 3 ]; then echo 'go=false' >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$rc" != 0 ]; then exit "$rc"; fi
+          echo 'go=true' >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.go == 'true'
+        run: python3 -m pip install --disable-pip-version-check -r requirements.txt
+      - if: steps.gate.outputs.go == 'true'
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_KEY_CONTENT: ${{ secrets.OCI_PRIVATE_KEY }}
+          OCI_PLAN_APPROVAL_JSON: ${{ secrets.OCI_PLAN_APPROVAL_JSON }}
+        run: |
+          python3 bounded_autonomy.py
+          cat audit.jsonl >> "$GITHUB_STEP_SUMMARY"
+      - if: always() && steps.gate.outputs.go == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: plan-only-audit-${{ github.run_id }}
+          path: audit.jsonl
+          if-no-files-found: ignore
+          retention-days: 14

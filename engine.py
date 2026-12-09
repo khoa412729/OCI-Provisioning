@@ -79,7 +79,7 @@ def check_approval(a, now, stack_id, start):
     require(a.get('region') == REGION and a.get('window_start') == start.isoformat(), 'APPROVAL_WINDOW')
     for k in ('credentials_verified','iam_verified','always_free_verified','no_upgrade_verified',
               'monthly_usage_verified','boot_and_image_verified','network_security_verified',
-              'single_writer_verified','github_budget_verified'):
+              'single_writer_verified','github_budget_verified','activation_approved','production_dry_run_verified','structured_plan_verified'):
         require(a.get(k) is True, 'APPROVAL_' + k.upper())
     issued, expires = utc(a['issued_at']), utc(a['expires_at'])
     require(issued <= now < expires <= issued + timedelta(hours=24), 'APPROVAL_STALE')
@@ -192,6 +192,15 @@ class OCI:
             values[key] = (r.used,r.available)
         check_limits(values)
         audit('SERVICE_LIMITS_PASS')
+    def verify_live_pre_submit(self, stack, op, pred):
+        from bounded_autonomy import live_preflight
+        import plan_audit
+        live_preflight(self,stack)
+        if op=='APPLY':
+            require(pred is not None,'STRUCTURED_PLAN_MISSING')
+            facts=plan_audit.inspect(self,stack,pred.id)
+            require(facts.get('exact_single_instance_scope') is True and
+                    facts.get('boot_explicitly_verified') is True,'STRUCTURED_PLAN_BOOT_UNVERIFIED')
     def submit(self, stack, op, pred, start):
         m = self.oci.resource_manager.models
         operation = (m.CreatePlanJobOperationDetails(is_provider_upgrade_required=False) if op == 'PLAN' else
@@ -224,6 +233,7 @@ def run(mode, now, env, adapter_factory=OCI):
     client.quota()
     if op == 'APPLY':
         client.verify_plan(stack,pred.id)
+    client.verify_live_pre_submit(stack,op,pred)
     # Reconcile immediately before mutation. Avoid cross-run job overlap.
     client.verify_stack(stack)
     check_approval(a, datetime.now(timezone.utc), stack, start)
