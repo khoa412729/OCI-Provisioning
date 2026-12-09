@@ -14,6 +14,10 @@ import plan_audit
 # Only a new PLAN after the rejected supervised API attempt can qualify.
 AFTER = datetime.fromisoformat('2026-12-09T07:33:01.635000+00:00')
 
+# Only for supervised read-only review; engine.py autonomous 2h gate unchanged.
+MAX_REVIEW_AGE = timedelta(hours=24)
+REVIEW_VALIDITY = timedelta(minutes=5)
+
 def select_candidate(jobs,now):
     require(len({j.id for j in jobs})==len(jobs),'DUPLICATE_JOB_ID')
     require(not any(j.time_created>now for j in jobs),'FUTURE_JOB')
@@ -27,7 +31,7 @@ def select_candidate(jobs,now):
     if job.lifecycle_state not in TERMINAL:
         return 'WAITING_FOR_PLAN_COMPLETION',None
     require(job.lifecycle_state=='SUCCEEDED','NEW_PLAN_NOT_SUCCESSFUL')
-    require(now-job.time_created<=timedelta(hours=2),'NEW_PLAN_STALE')
+    require(timedelta(0)<=now-job.time_created<=MAX_REVIEW_AGE,'NEW_PLAN_STALE')
     require(not any(j.lifecycle_state not in TERMINAL for j in jobs),'ACTIVE_JOB')
     return 'CANDIDATE',job
 
@@ -59,9 +63,17 @@ def inspect(c, now, clock=lambda:datetime.now(timezone.utc)):
     require(not any(i.lifecycle_state!='TERMINATED' for i in c.instances()),'CONCURRENT_INSTANCE')
     final=clock()
     require(within_window(utc(WINDOW_START),final),'WINDOW_CLOSED')
-    require(timedelta(0)<=final-job.time_created<=timedelta(hours=2),'NEW_PLAN_STALE')
+    require(timedelta(0)<=final-job.time_created<=MAX_REVIEW_AGE,'NEW_PLAN_STALE')
+    require(final>=now,'CLOCK_REGRESSION')
+    # Revalidation is a time-limited review, not a reservation or authorization.
+    valid_until=min(final+REVIEW_VALIDITY,job.time_created+MAX_REVIEW_AGE,
+                    utc(WINDOW_START)+timedelta(days=14))
+    require(valid_until>final,'REVIEW_EXPIRED')
     return {'status':'PASS_STRUCTURED_PLAN_ONLY','job_count':len(jobs),'source_hash':APPROVED_TF,
             'boot_gb':50,'vpu_per_gb':10,'plan_created':job.time_created.isoformat(),
+            'plan_age_minutes':round((final-job.time_created).total_seconds()/60,2),
+            'reviewed_at':final.isoformat(),'review_valid_until':valid_until.isoformat(),
+            'review_mode':'SUPERVISED_REVALIDATION_ONLY','capacity_verified':False,
             'owner_billing_review_required':True,'separate_apply_approval_required':True,
             'apply_authorized':False}
 

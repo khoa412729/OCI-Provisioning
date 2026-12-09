@@ -1,0 +1,3 @@
+
+### Supervised PLAN freshness revision — 2026-12-09
+User approved adjustment to internal freshness guard. Read-only supervised review now accepts latest single successful saved PLAN up to 24h old only with full live revalidation; evidence expires after five minutes or original review/window cap, whichever comes first. Rechecks pinned source, variables, saved plan/log/JSON, all-compartment empty inventory, network, quotas, usage/cost data and concurrent jobs. Explicit separate cost/capacity/Apply approvals still required. No authorization or submission path added. Automated engine 2h guard unchanged; no IAM or credentials changed. The 24h/5min values are chosen conservative project policy, not Oracle expiry. CI/live validation pending.
