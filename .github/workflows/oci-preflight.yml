@@ -1,0 +1,49 @@
+name: OCI one-time capacity preflight
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/oci-preflight.yml']
+permissions:
+  contents: read
+concurrency:
+  group: oci-ai-runtime-01
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: vars.OCI_APPLY_ENABLED == 'false' && vars.OCI_MONITOR_ENABLED == 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: oci-monitor
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned OCI SDK
+        run: python3 -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Verify credentials and call capacity report only
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_KEY_CONTENT: ${{ secrets.OCI_PRIVATE_KEY }}
+          OCI_AD: ${{ vars.OCI_AD }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from datetime import datetime, timezone
+          import engine
+          required = ('OCI_USER','OCI_TENANCY','OCI_FINGERPRINT','OCI_KEY_CONTENT','OCI_AD')
+          if not all(os.getenv(k) for k in required):
+              engine.audit('PREFLIGHT_MISSING_CONFIGURATION')
+              raise SystemExit(1)
+          # A one-time probe is independent of the 14-day schedule start.
+          PY
+          export OCI_WINDOW_START="$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
+          python3 engine.py monitor
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: oci-preflight-audit-${{ github.run_id }}
+          path: audit.jsonl
+          if-no-files-found: ignore
+          retention-days: 14
