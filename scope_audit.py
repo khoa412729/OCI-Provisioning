@@ -54,7 +54,12 @@ def rule_facts(rule):
 
 def source_scalar(text,key):
     # Only simple single-line literals are classified. Unknown/ambiguous stays unknown.
-    vals=re.findall(r'(?m)^\s*'+re.escape(key)+r'\s*=\s*("?)(true|false|[0-9]+)\1\s*(?:#.*)?
+    vals=re.findall(r'(?m)^\s*'+re.escape(key)+r'\s*=\s*("?)(true|false|[0-9]+)\1\s*(?:#.*)?$',text)
+    if len(vals)!=1: return None
+    quote,val=vals[0]
+    return {'literal':val,'quoted':bool(quote)}
+
+def network(c, text):
     subnet_id=literal(text,'subnet_id')
     require(subnet_id.startswith('ocid1.subnet.'),'SUBNET_SCOPE_REVIEW_REQUIRED')
     net=c.oci.core.VirtualNetworkClient(c.config,retry_strategy=c.oci.retry.NoneRetryStrategy(),timeout=(10,45))

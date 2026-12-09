@@ -99,3 +99,5 @@ def main():
     return int(bool(failures))
 if __name__=='__main__':
     sys.exit(main())
+
+# Revalidate corrected scope scalar parser.
