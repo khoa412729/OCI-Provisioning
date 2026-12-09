@@ -90,6 +90,7 @@ def main():
         require(len(active)==1,'STACK_NOT_UNIQUE')
         c.verify_stack(active[0].id)
         return fn(c,scope_audit.source(c,active[0].id))
+    # Recheck live network rule facts after owner-confirmed read-only access.
     check('network_read_evidence',lambda: scope_probe(scope_audit.network))
     check('image_boot_read_evidence',lambda: scope_probe(scope_audit.image))
     check('monthly_usage_read_evidence',lambda: scope_audit.usage(c,'USAGE'))

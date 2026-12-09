@@ -103,7 +103,7 @@ def token(stack_id, start, predecessor, operation):
 def decision(jobs, instances, read_log, now):
     if any(j.operation == 'APPLY' and j.lifecycle_state == 'SUCCEEDED' for j in jobs):
         active = [i for i in instances if i.lifecycle_state != 'TERMINATED']
-        if len(active) == 1 and active[0].lifecycle_state == 'RUNNING' and active[0].shape == SHAPE and active[0].shape_config.ocpus == OCPU and active[0].shape_config.memory_in_gbs == RAM:
+        if len(active) == 1 and active[0].lifecycle_state == 'RUNNING' and active[0].display_name == NAME and active[0].shape == SHAPE and active[0].shape_config is not None and active[0].shape_config.ocpus == OCPU and active[0].shape_config.memory_in_gbs == RAM:
             return 'STOP_APPLIED_VERIFIED', None
         return 'STOP_APPLY_NEEDS_VERIFICATION', None
     if any(i.lifecycle_state not in {'TERMINATED'} for i in instances):
@@ -161,7 +161,7 @@ class OCI:
     def jobs(self, stack):
         return self.all(self.rm.list_jobs, stack_id=stack)
     def instances(self):
-        # Stack's reviewed main.tf targets root. Quotas separately cover the AD.
+        # Reject any nonterminated root instance, not just a matching name. Quotas separately cover the region.
         return self.all(self.compute.list_instances,self.root)
     def log(self, job):
         data = self.rm.get_job_logs_content(job).data

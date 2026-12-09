@@ -111,7 +111,9 @@ class DecisionTests(unittest.TestCase):
     def test_running(self): self.assertEqual(self.d([job(state='ACCEPTED')]),'WAIT_JOB')
     def test_existing(self): self.assertEqual(self.d(instances=[NS(lifecycle_state='RUNNING')]),'STOP_INSTANCE_EXISTS')
     def test_success(self): self.assertEqual(self.d([job('APPLY')]),'STOP_APPLY_NEEDS_VERIFICATION')
-    def test_success_verified(self): self.assertEqual(self.d([job('APPLY')],[NS(lifecycle_state='RUNNING',shape=e.SHAPE,shape_config=NS(ocpus=2,memory_in_gbs=12))]),'STOP_APPLIED_VERIFIED')
+    def test_success_verified(self): self.assertEqual(self.d([job('APPLY')],[NS(lifecycle_state='RUNNING',display_name=e.NAME,shape=e.SHAPE,shape_config=NS(ocpus=2,memory_in_gbs=12))]),'STOP_APPLIED_VERIFIED')
+    def test_success_wrong_name(self):
+        self.assertEqual(self.d([job('APPLY')],[NS(lifecycle_state='RUNNING',display_name='other',shape=e.SHAPE,shape_config=NS(ocpus=2,memory_in_gbs=12))]),'STOP_APPLY_NEEDS_VERIFICATION')
     def test_plan(self): self.assertEqual(self.d([job()]),'APPLY')
     def test_old_plan(self): self.assertEqual(self.d([job(age=3)]),'PLAN')
     def test_unsafe_plan(self): self.assertEqual(self.d([job()],log='bad'),'STOP_UNSAFE_PLAN')
