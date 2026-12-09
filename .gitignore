@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pem
+*.key
+.env
+.env.*
+audit.jsonl
+approval.json
+*.zip
+*.tfstate*
+.terraform/

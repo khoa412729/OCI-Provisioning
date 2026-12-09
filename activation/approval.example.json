@@ -1,0 +1,18 @@
+{
+  "stack_id": "REPLACE_WITH_STACK_OCID",
+  "tf_sha256": "c9fcfd034cd9d3f497c989a687dc75b49b61833d3bb917edbf92e0419048c932",
+  "region": "ap-singapore-1",
+  "window_start": "REPLACE_WITH_NORMALIZED_UTC_TIMESTAMP",
+  "issued_at": "REPLACE_WITH_UTC_TIMESTAMP",
+  "expires_at": "REPLACE_WITH_UTC_TIMESTAMP_AT_MOST_24H_LATER",
+  "boot_gb": 50,
+  "credentials_verified": false,
+  "iam_verified": false,
+  "always_free_verified": false,
+  "no_upgrade_verified": false,
+  "monthly_usage_verified": false,
+  "boot_and_image_verified": false,
+  "network_security_verified": false,
+  "single_writer_verified": false,
+  "github_budget_verified": false
+}
