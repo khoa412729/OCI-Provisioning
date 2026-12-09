@@ -1,6 +1,6 @@
 # Acceptance — v0.1.0
 
-Status: **PASS_OFFLINE_AND_GITHUB_CI_LIMITED_SCOPE** (no live OCI). The original ZIP and log were read in the initial build runtime; no credentials were requested or used. Local regression suite was rerun on 2026-12-09 before publication.
+Status: **PASS_LIVE_MONITOR_FIRST_RUN_LIMITED_SCOPE** (live capacity monitoring verified; provisioning not authorized). The original ZIP and log were read in the initial build runtime; no credentials were requested or used. Local regression suite was rerun on 2026-12-09 before publication.
 
 | Check | Result |
 |---|---|
@@ -10,7 +10,8 @@ Status: **PASS_OFFLINE_AND_GITHUB_CI_LIMITED_SCOPE** (no live OCI). The original
 | Actual user-provided Terraform Plan log: exact resource + 1 add / 0 change / 0 destroy | PASS (initial local release) |
 | OCI SDK API interface review against official docs | REVIEWED, not executed |
 | GitHub Actions runtime | PASS — run 48201587003, job 147954990998, 73/73 tests and Python compilation |
-| OCI credentials/IAM, capacity API, service quota, billing checks | NOT VERIFIED LIVE |
+| OCI credentials and positive capacity-report permission | PASS LIVE |
+| Broader IAM denial tests, service quota, billing checks | NOT VERIFIED LIVE |
 | Apply/SSH | NOT RUN |
 | Provision workflow activation | DISABLED (template outside .github/workflows) |
 
@@ -32,3 +33,13 @@ Known limitations: dependencies pinned at SDK top-level only; adapter tests use 
 - Regression workflow 48209523395: success.
 - Credentials and positive capacity-report authorization verified live; no evidence of broader IAM denial tests, actual monthly usage or billing validation. No Apply or instance launch invoked. Preflight job conditional gate required both activation variables false.
 - Status: `PASS_LIVE_CAPACITY_PREFLIGHT_LIMITED_SCOPE`. Recurring monitor remains disabled until owner sets `OCI_MONITOR_ENABLED=true`; keep `OCI_APPLY_ENABLED=false`. Check Actions budget before enabling; 672 scheduled opportunities over 14 days, actual duration and charges depend on account and usage. Scheduled runtime reliability not yet accepted.
+
+## Monitor activation and first runtime — 2026-12-09
+
+- Owner confirmed enabling the monitor. Source commit `85284305376ff23d227481e4a5f7f861cff083f4` adds a push trigger scoped to changes of the monitor workflow on main and requires `OCI_APPLY_ENABLED == 'false'` in addition to monitor enablement.
+- [First monitor run 48209924192](https://github.com/khoa412729/OCI-Provisioning/actions/runs/48209924192), job 147983232968: completed successfully on a push event. `HISTORY_PASS` at 02:03:32 UTC, OCI `CAPACITY_RESPONSE` at 02:04:02 UTC: `OUT_OF_HOST_CAPACITY`, decision `RETRY_NEXT_TICK`.
+- OCI request ID: `F725994EFCD647B4AA7AE7198E2F0DF8/DAB87FF5485752F112B7186B53494EF8/8127730F90C628F41EC4CEAC56A093C6`.
+- Regression CI run 48209924282: success.
+- Audit artifact: ID 16240450748, digest `sha256:15f3aa10721e18d3ec630c4d10198c2c4e2d7c513a7a5973842c369c6a1790a3`, expires 2026-12-23T02:04:03Z.
+- Cron remains `7,37 * * * *` UTC. Configured window ends 2026-12-23 02:00 UTC. First run was push-triggered, not a scheduled-event run; recurring schedule delivery not yet independently verified. The expiry gate prevents further OCI calls after the window but does not itself disable the GitHub workflow. Actions budget remains owner-controlled.
+- No new OCI permissions, no provisioning workflow activation, no Apply, no instance launch. Acceptance: `PASS_LIVE_MONITOR_FIRST_RUN_LIMITED_SCOPE`.
