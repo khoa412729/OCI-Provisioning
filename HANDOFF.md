@@ -1,0 +1,18 @@
+# Session handoff — OCI-Provisioning
+
+Checkpoint 2026-12-09, ICT. Source baseline b4297752d963e7bd100752fbc18b9a4fc7ccafe1; acceptance update 54419a4cef9baa8409108f924394ae8125919ffa; roadmap commit 161e2a4f51ef1ec690fd3406c35bdd1eaf90c2d6. Resolve latest main and verify changes at session start rather than assuming this is the branch head.
+
+## Resume
+Read ROADMAP.md, ACCEPTANCE.md (latest sections take precedence), README.md, engine.py, readiness_audit.py, history_guard.py, .github/workflows/capacity.yml, .github/workflows/readiness.yml and activation/provision.yml.disabled. Check live Actions logs and actual OCI evidence before modifying. Do not ask owner to repeat established facts. Execute safe read-only tasks and regression tests directly; request only unavoidable owner-side actions. Commit checkpoints. Never claim work performed without evidence.
+
+## State and evidence
+- PASS_LIVE_READ_ONLY_READINESS_LIMITED_SCOPE; CI 77/77 PASS, run 48223328093. Readiness run 48223328069 / job 148028728032 success at 03:46:34 UTC. Stack/Plan hash, reserved variables and production guards pass live; previous STACK_VARIABLES_CHANGED blocker resolved. Historical Plan age 14.58 h then; not fresh. 2 prior jobs, 1 failed, no active or successful Apply. Last verified inventory 0 VPS, boot and block volumes in Singapore.
+- Live quota run 48221929765: 0/16 OCPU, 0/96 GB RAM, 0/30720 GB storage (used/available); these are trial service quotas, NOT free entitlement. Billing screenshot shows free trial credits SGD 400, expiry Jan 6 2027, no recorded December costs with reporting latency. Actual monthly usage/cost evidence incomplete.
+- Monitor live first run 48209924192: OUT_OF_HOST_CAPACITY. Configured schedule 7,37 every hour, window from 2026-12-09T02:00:00+00:00 through 2026-12-23T02:00:00+00:00. Scheduled runs and budget need verification. Last owner-confirmed OCI_MONITOR_ENABLED=true; OCI_APPLY_ENABLED=false. No provisioning workflow registered; no OCI resource created by this project since monitor.
+- Existing GitHub environment oci-monitor and separate monitor identity ai-provisioner, group ai-provisioners; policies ai-capacity-monitor-policy, ai-quota-reader-policy, ai-readiness-audit-policy confirmed by owner and positive read API calls. Do not give write permissions to monitor identity. Secret values not in repo/chat.
+
+## Next actionable task
+Execute remaining stages 1–3 in ROADMAP.md, prioritizing current monitor runtime, read-only network/image/boot and billing verification. Then least-privilege provisioning identity and idempotency hardening. Use existing stack; no account upgrade or out-of-scope resources. Do not enable Apply unless all gates actually pass and explicit owner approval is recorded. If any irreducible blocker remains, stop at that gate with exact evidence and minimal requested action. Update this handoff and acceptance after each material milestone.
+
+## Prompt for a new chat
+Tiếp tục Guarded Automatic Provisioning trên khoa412729/OCI-Provisioning. Đọc HANDOFF.md, ROADMAP.md, ACCEPTANCE.md và mã nguồn trực tiếp từ main; kiểm tra GitHub Actions và kế thừa baseline b4297752d963e7bd100752fbc18b9a4fc7ccafe1. Tiếp tục các gate còn thiếu, tự thực thi, kiểm thử, sửa lỗi, cập nhật bằng chứng và checkpoint. Giới hạn đúng 1 VPS A1 2 OCPU/12 GB tại Singapore; không nâng cấp tài khoản, không cấp quyền rộng, không lộ secrets, không tạo tài nguyên ngoài phạm vi. Giữ Automatic Apply khóa đến khi IAM tối thiểu, billing/Always Free, bảo mật, Cost Guard, Idempotency Guard, Plan mới và dry-run được xác minh thực tế và có phê duyệt rõ ràng. Chỉ yêu cầu tôi thao tác khi gặp blocker thực sự; không dừng ở lập kế hoạch nếu có thể thực thi an toàn.
