@@ -114,3 +114,6 @@ if __name__=='__main__':
 # Revalidate corrected scope scalar parser.
 
 # Remove duplicate tail and verify final source.
+
+# Revalidate monitor GetJobTfPlan after exact IAM repair and owner-approved storage pin update.
+# Historical PLAN_HASH_MISMATCH is expected; keep fail-closed until a fresh approved Plan exists.

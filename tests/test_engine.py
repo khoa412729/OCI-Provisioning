@@ -66,6 +66,15 @@ class Guards(unittest.TestCase):
     def test_approval_wrong_hash(self):
         a=approval(); a['tf_sha256']='bad'
         with self.assertRaises(e.Blocked): e.check_approval(a,NOW,STACK,START)
+    def test_old_storage_pin_rejected(self):
+        a=approval(); a['tf_sha256']='c9fcfd034cd9d3f497c989a687dc75b49b61833d3bb917edbf92e0419048c932'
+        self.assertNotEqual(e.APPROVED_TF,a['tf_sha256'])
+        with self.assertRaises(e.Blocked): e.check_approval(a,NOW,STACK,START)
+    def test_old_plan_hash_rejected(self):
+        c=object.__new__(e.OCI); c.root='root'; c.rm=Mock()
+        c.rm.get_job.return_value.data=NS(stack_id=STACK,operation='PLAN',lifecycle_state='SUCCEEDED',variables={'compartment_ocid':'root','tenancy_ocid':'root','region':e.REGION})
+        c.hash_response=Mock(return_value='c9fcfd034cd9d3f497c989a687dc75b49b61833d3bb917edbf92e0419048c932')
+        with self.assertRaisesRegex(e.Blocked,'PLAN_HASH_MISMATCH'): c.verify_plan(STACK,'historical')
     def test_approval_wrong_stack(self):
         with self.assertRaises(e.Blocked): e.check_approval(approval(),NOW,'wrong',START)
     def test_approval_boot(self):

@@ -14,7 +14,7 @@ REGION = 'ap-singapore-1'
 SHAPE = 'VM.Standard.A1.Flex'
 NAME = 'ai-runtime-01'
 OCPU, RAM, BOOT = 2, 12, 50
-APPROVED_TF = 'c9fcfd034cd9d3f497c989a687dc75b49b61833d3bb917edbf92e0419048c932'
+APPROVED_TF = '3ceebb317ee66feabb8694d25b148a446cb040eae77184429272e6ed478f2991'
 TERMINAL = {'SUCCEEDED', 'FAILED', 'CANCELED'}
 
 class Blocked(Exception):

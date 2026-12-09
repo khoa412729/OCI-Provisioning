@@ -10,7 +10,8 @@ import zipfile
 from pathlib import Path
 
 REGION='ap-singapore-1'
-PIN='c9fcfd034cd9d3f497c989a687dc75b49b61833d3bb917edbf92e0419048c932'
+PIN='3ceebb317ee66feabb8694d25b148a446cb040eae77184429272e6ed478f2991'
+HISTORICAL_PIN='c9fcfd034cd9d3f497c989a687dc75b49b61833d3bb917edbf92e0419048c932'
 STACK_PATTERN=re.compile(r'ocid1\.ormstack\.oc1\.ap-singapore-1\.[A-Za-z0-9._-]+')
 ALLOWED={('stack','get'),('stack','get-stack-tf-config'),('job','list'),('job','get-job-tf-plan'),('job','get-job-tf-config')}
 class DiagnosticBlocked(Exception): pass
@@ -25,13 +26,13 @@ def cli(resource,operation,*args):
         raise DiagnosticBlocked('CLI_'+operation.upper().replace('-','_')+'_FAILED_'+(status.group(1) if status else 'UNKNOWN'))
     return result.stdout
 
-def read_zip(path):
+def read_zip(path, allowed=(PIN,)):
     if path.stat().st_size>2_000_000: raise DiagnosticBlocked('ZIP_TOO_LARGE')
     with zipfile.ZipFile(path) as z:
         if z.namelist()!=['main.tf'] or z.getinfo('main.tf').file_size>100_000:
             raise DiagnosticBlocked('CONFIG_SCOPE')
         blob=z.read('main.tf')
-    if hashlib.sha256(blob).hexdigest()!=PIN: raise DiagnosticBlocked('CONFIG_HASH_MISMATCH')
+    if hashlib.sha256(blob).hexdigest() not in allowed: raise DiagnosticBlocked('CONFIG_HASH_MISMATCH')
     return blob.decode('utf-8')
 
 def summary(doc):
@@ -72,8 +73,9 @@ def main():
         cli('stack','get-stack-tf-config','--stack-id',stack,'--file',str(path/'stack.zip'))
         read_zip(path/'stack.zip')
         cli('job','get-job-tf-config','--job-id',plan['id'],'--file',str(path/'job.zip'))
-        read_zip(path/'job.zip')
-        print(json.dumps({'stack_and_job_hash_match':True,'historical_plan':True,'apply_authorized':False}),flush=True)
+        job_source=read_zip(path/'job.zip', allowed=(PIN,HISTORICAL_PIN))
+        same=hashlib.sha256(job_source.encode('utf-8')).hexdigest()==PIN
+        print(json.dumps({'stack_and_job_hash_match':same,'historical_plan':not same,'apply_authorized':False}),flush=True)
         cli('job','get-job-tf-plan','--job-id',plan['id'],'--file',str(path/'plan.json'),'--tf-plan-format','JSON')
         if (path/'plan.json').stat().st_size>8_000_000: raise DiagnosticBlocked('PLAN_TOO_LARGE')
         facts=summary(json.loads((path/'plan.json').read_text()))
