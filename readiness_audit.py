@@ -59,6 +59,7 @@ def main():
             require(not unknown and matches,'VARIABLE_SCOPE_REVIEW_REQUIRED')
             return {'reserved_scope_variables_only':True}
         check('stack_variable_scope',variables_review)
+        check('production_stack_guard',lambda: c.verify_stack(stack))
         audit('READ_OK',operation='get_stack')
         audit('READ_START',operation='list_jobs')
         jobs=c.jobs(stack)
@@ -78,6 +79,7 @@ def main():
         check('historical_plan_variables',plan_variables)
         check('historical_plan_source_hash',lambda: require(c.hash_response(c.rm.get_job_tf_config(plan.id))==APPROVED_TF,'PLAN_HASH_MISMATCH'))
         check('historical_plan_log',lambda: require(plan_is_safe(c.log(plan.id)),'PLAN_NOT_SAFE'))
+        check('production_plan_guard',lambda: c.verify_plan(stack,plan.id))
         audit('READ_OK',operation='get_job')
         return {'plan_detail_read':True,'plan_age_hours':round((datetime.now(timezone.utc)-plan.time_created).total_seconds()/3600,2),'fresh_plan_required_before_apply':True}
     check('stack_and_existing_plan',stack_plan)
