@@ -1,6 +1,6 @@
 # OCI Capacity-aware Auto Provisioning — v0.1.0
 
-**Status: PASS_LIVE_READ_ONLY_EVIDENCE_LIMITED_SCOPE / APPLY_LOCKED.** Latest runtime and 88/88 regression evidence: ACCEPTANCE.md; resume from HANDOFF.md.
+**Status: PASS_RESTRICTED_SSH_AND_READ_ONLY_DECISION_LIMITED_SCOPE / APPLY_LOCKED.** Latest runtime and 93/93 regression evidence: ACCEPTANCE.md; resume from HANDOFF.md.
 
 Dùng lại Oracle Resource Manager stack `ai-runtime-01-stack` đã tạo và Plan thành công. Không sao chép Terraform, không tạo lại VCN, không đưa OCID, SSH key hay API key thật vào Git. Tài nguyên đích duy nhất: `ai-runtime-01`, Singapore AD-1, A1.Flex 2 OCPU / 12 GB, public IPv4, boot mặc định đã được xem trên Console. `main.tf` trong ZIP đã cung cấp được pin bằng SHA-256; mọi thay đổi phải được review lại trước khi sửa pin. Log Plan ngày 08/12/2026 có `1 to add, 0 to change, 0 to destroy`.
 
