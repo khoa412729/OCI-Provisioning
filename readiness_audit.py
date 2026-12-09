@@ -29,8 +29,8 @@ def main():
         counts={'compartments':len(ids),'instances':0,'boot_volumes':0,'block_volumes':0}
         for cid in ids:
             counts['instances']+=sum(x.lifecycle_state!='TERMINATED' for x in read(c.compute.list_instances,cid))
-            counts['boot_volumes']+=sum(x.lifecycle_state!='TERMINATED' for x in read(storage.list_boot_volumes,c.ad,cid))
-            counts['block_volumes']+=sum(x.lifecycle_state!='TERMINATED' for x in read(storage.list_volumes,cid,availability_domain=c.ad))
+            counts['boot_volumes']+=sum(x.lifecycle_state!='TERMINATED' for x in read(storage.list_boot_volumes,availability_domain=c.ad,compartment_id=cid))
+            counts['block_volumes']+=sum(x.lifecycle_state!='TERMINATED' for x in read(storage.list_volumes,compartment_id=cid,availability_domain=c.ad))
         audit('INVENTORY_COUNTS',**counts)
         require(not any(counts[k] for k in ('instances','boot_volumes','block_volumes')),'NONEMPTY_INVENTORY_REVIEW_REQUIRED')
         return counts
@@ -41,6 +41,8 @@ def main():
         require(len(active)==1,'STACK_NOT_UNIQUE')
         stack=active[0].id
         audit('READ_START',operation='verify_stack')
+        current=c.rm.get_stack(stack).data
+        audit('STACK_VARIABLE_COUNT',count=len(current.variables or {}))
         c.verify_stack(stack)
         audit('READ_OK',operation='verify_stack')
         audit('READ_START',operation='list_jobs')
