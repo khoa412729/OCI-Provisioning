@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '7,37 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/capacity.yml']
 permissions:
   contents: read
   actions: read
@@ -11,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    if: vars.OCI_MONITOR_ENABLED == 'true'
+    if: vars.OCI_MONITOR_ENABLED == 'true' && vars.OCI_APPLY_ENABLED == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: oci-monitor
