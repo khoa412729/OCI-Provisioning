@@ -1,11 +1,8 @@
 name: OCI Capacity Monitor (read only)
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/capacity.yml']
 permissions:
   contents: read
   actions: read
@@ -14,7 +11,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   monitor:
-    if: vars.OCI_MONITOR_ENABLED == 'true' && vars.OCI_APPLY_ENABLED == 'false'
+    if: >-
+      github.repository == 'khoa412729/OCI-Provisioning' &&
+      github.repository_id == '1489214707' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      vars.OCI_MONITOR_ENABLED == 'true' && vars.OCI_APPLY_ENABLED == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: oci-monitor

@@ -150,7 +150,7 @@ class OCI:
                 m.CreateCapacityReportShapeAvailabilityDetails(instance_shape=SHAPE,
                     instance_shape_config=m.CapacityReportInstanceShapeConfig(ocpus=OCPU,memory_in_gbs=RAM))]))
         require(r.data.availability_domain == self.ad, 'REPORT_AD_MISMATCH')
-        audit('CAPACITY_RESPONSE', request_id=r.headers.get('opc-request-id','unknown'),
+        audit('CAPACITY_RESPONSE',
               statuses=[x.availability_status for x in r.data.shape_availabilities])
         return capacity(r.data.shape_availabilities)
     def verify_home(self):
