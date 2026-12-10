@@ -51,3 +51,7 @@ User requested architecture simplification after IAM 404. Added read-only superv
 
 ## WIF administration recovery — 2026-12-10 evening ICT
 See diagnostics/WIF-ADMINISTRATION-RECOVERY.md. All three owner session tokens expired on Zenny; no new administrator credential. Staged offline-only inactive candidate builder and negative metadata tests; production reusable workflow SHA, Oracle acceptance, scoped IAM, and fresh approved PLAN remain blocked. Manual claims probe is not a production identity. No change to existing activation flags or monitor; no OCI mutation. Resume with interactive owner reauthentication and read-only Trust/app audit.
+
+
+## Live Identity Domain audit — 2026-12-10 evening
+Owner session reauthenticated. Signed list Trusts HTTP 200 total 0; runtime app active confidential client_credentials, direct grants HTTP 200 total 0. See diagnostics/WIF-LIVE-IDENTITY-AUDIT.md. Separate disabled manual exchange diagnostic staged; no production pin, no Trust create/activation, no IAM or provisioning change. Owner must install exact template in isolated repo and capture metadata before scoped inactive Trust review.
