@@ -1,0 +1,44 @@
+# Owner-reviewed, manual-only diagnostic. Install ONLY in isolated OCI-Executor.
+# No OCI API requests, no credentials, no checkout, no provisioning.
+name: OIDC claims probe (no OCI access)
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: none
+jobs:
+  claims:
+    if: github.repository == 'khoa412729/OCI-Executor' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Inspect allowlisted claim metadata only
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, base64, urllib.request, urllib.parse
+          audience='oci-ai-runtime'
+          try:
+              url=os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']
+              assert urllib.parse.urlsplit(url).scheme=='https'
+              request=urllib.request.Request(
+                  url+('&' if '?' in url else '?')+urllib.parse.urlencode({'audience':audience}),
+                  headers={'Authorization':'Bearer '+os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']})
+              with urllib.request.urlopen(request,timeout=15) as response:
+                  token=json.load(response)['value']
+              encoded=token.split('.')[1]
+              claims=json.loads(base64.urlsafe_b64decode(encoded+'='*(-len(encoded)%4)))
+              assert claims['iss']=='https://token.actions.githubusercontent.com'
+              assert claims['aud']==audience
+              assert claims['repository']=='khoa412729/OCI-Executor'
+              assert str(claims['repository_id'])==os.environ['GITHUB_REPOSITORY_ID']
+              assert claims['repository_visibility']=='private'
+              assert claims['ref']=='refs/heads/main'
+              assert claims['event_name']=='workflow_dispatch'
+              allowed=('iss','aud','repository','repository_id','repository_visibility','ref','event_name','workflow_ref','workflow_sha','job_workflow_ref','job_workflow_sha')
+              print(json.dumps({k:claims.get(k) for k in allowed},sort_keys=True))
+              print('CLAIMS_ONLY_PASS: no OCI access; decoded metadata is not an authorization test')
+          except Exception:
+              print('CLAIMS_PROBE_BLOCKED')
+              raise SystemExit(1) from None
+          PY
