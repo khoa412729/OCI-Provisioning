@@ -47,3 +47,7 @@ Reconfirmed official Resource Manager policy reference: CreateJob requires ORM_J
 
 ### Architecture decision — supervised console handoff, 2026-12-09
 User requested architecture simplification after IAM 404. Added read-only supervised_handoff.py and tests, documented owner-console PLAN workflow in SUPERVISED_HANDOFF.md. Existing monitor unchanged; no owner automation, no grants, no retry, no new job, receipt retained. Only a fresh single new PLAN after rejected attempt can qualify; check exact source/log/JSON, 50 GB/10 VPU, live preflight, concurrent state and two-hour expiry. No automatic Apply activation; future owner Console Apply remains separate, pending current billing and specific approval. Automated Apply deferred due IAM/isolation. CI pending.
+
+
+## WIF administration recovery — 2026-12-10 evening ICT
+See diagnostics/WIF-ADMINISTRATION-RECOVERY.md. All three owner session tokens expired on Zenny; no new administrator credential. Staged offline-only inactive candidate builder and negative metadata tests; production reusable workflow SHA, Oracle acceptance, scoped IAM, and fresh approved PLAN remain blocked. Manual claims probe is not a production identity. No change to existing activation flags or monitor; no OCI mutation. Resume with interactive owner reauthentication and read-only Trust/app audit.
