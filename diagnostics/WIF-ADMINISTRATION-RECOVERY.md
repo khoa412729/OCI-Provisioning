@@ -28,3 +28,6 @@ References:
 - https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/identity-domains/identity-propagation-trust/create.html
 - https://docs.oracle.com/en-us/iaas/Content/Identity/policyreference/resourcemanagerpolicyreference.htm
 - https://docs.github.com/en/actions/reference/security/oidc
+
+## Actual CI evidence
+Source 696c53a656891dfd3899dacb0b67e14ecfad0e47: Actions run 48551400176, job 149169095642 completed success. Decoded log at 12:59:49 UTC: Ran 156 tests in 0.053s; OK; all 13 WIF metadata tests passed. Existing module compilation succeeded. This is offline evidence only, not Oracle trust validation. On Zenny, existing CLI help confirmed security-token session authentication flags and Trust list endpoint requirement. Started supervised browser login for short 60-minute OCI_PROVISIONING_OWNER_WIF session, PID 18060; no completed authentication evidenced yet. No OCI write, PLAN, Apply or VPS creation. Owner login required; once authenticated, next step is read-only Trust and runtime app inspection.
