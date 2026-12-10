@@ -12,3 +12,6 @@ A separate inactive diagnostic Trust candidate, contingent on owner review and a
 Production remains pinned reusable workflow, exact scheduled claims and its own reviewed trust; fresh PLAN requires separate approval, unresolved IAM 404 and cost gates. No activation/PLAN/Apply changes.
 
 References: https://docs.oracle.com/en-us/iaas/Content/Identity/api-getstarted/token_exchange_grant_type_workload_id-federation.htm ; https://blogs.oracle.com/cloud-infrastructure/workload-identity-for-self-managed-k8s ; https://docs.github.com/en/actions/reference/security/oidc .
+
+## Additional evidence
+Owner-signed paginated ListCompartments and ListPolicies returned 2 scopes (root and active child), 32 active policy statements, zero `any-user` statements. This is inventory evidence, not an exhaustive effective authorization proof. Embedded Python extracted verbatim from committed workflow compiled on Zenny; no execution of probe logic. Existing offline CI run 48552614895 completed success at ebbf63397daf61f1a8ea89d3d34ea9683c0d9d76. GitHub workflow itself not yet registered or run; endpoint and exchange unverified. Next owner action: install exact disabled template as .github/workflows/wif-exchange-probe.yml in isolated repo, run manual claims-only with PROBE_ENABLED absent/false, return only metadata. Do not add credentials yet. No Oracle writes or IAM changes.
