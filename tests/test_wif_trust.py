@@ -1,6 +1,6 @@
 import unittest
 
-from wif_trust import (AUDIENCE, ISSUER, JWKS, PROBE_SHA, REPOSITORY,
+from wif_trust import (AUDIENCE, ISSUER, JWKS, PROBE_SHA, DIAGNOSTIC_SHA, REPOSITORY,
                        REPOSITORY_ID, WORKFLOW, check_metadata,
                        expected_claims, inactive_candidate)
 
@@ -66,7 +66,7 @@ class WifTrustTests(unittest.TestCase):
             check_metadata(dict(self.claims, repository="khoa412729/OCI-Provisioning"), self.sha)
 
     def test_probe_and_placeholders_rejected(self):
-        for pin in (PROBE_SHA, "main", "0"*40, "", None):
+        for pin in (PROBE_SHA, DIAGNOSTIC_SHA, "main", "0"*40, "", None):
             with self.subTest(pin=pin), self.assertRaises(ValueError):
                 expected_claims(pin)
 

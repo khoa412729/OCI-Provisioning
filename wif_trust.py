@@ -14,6 +14,7 @@ REPOSITORY_ID = "1490752590"
 AUDIENCE = "oci-ai-runtime"
 WORKFLOW = REPOSITORY + "/.github/workflows/oci-executor.yml"
 PROBE_SHA = "e36dcf147f6db39634e53d2fc4cdcf6da448beee"
+DIAGNOSTIC_SHA = "364eb464e385f6e32c1dc35ed217a7d1cbb1f55e"
 SCHEMA = "urn:ietf:params:scim:schemas:oracle:idcs:IdentityPropagationTrust"
 
 
@@ -21,7 +22,7 @@ def expected_claims(reviewed_sha):
     if (not isinstance(reviewed_sha, str)
             or not re.fullmatch(r"[0-9a-f]{40}", reviewed_sha)
             or len(set(reviewed_sha)) == 1
-            or reviewed_sha == PROBE_SHA):
+            or reviewed_sha in (PROBE_SHA, DIAGNOSTIC_SHA)):
         raise ValueError("A reviewed production reusable workflow SHA is required")
     return {
         "aud": AUDIENCE,
