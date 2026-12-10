@@ -1,0 +1,11 @@
+# Parallel hardening while federation recovery is on hold
+
+Status: PASS_TARGETED_OFFLINE / WIF_RECOVERY_HOLD / PLAN_AND_APPLY_LOCKED.
+
+- Owner approved deferring diagnostic Trust activation and exchange, not waiving them. No attempt to bypass the blocked action. No OCI calls, IAM changes, credential changes, activation, retry reservation reset, PLAN, Apply or new resource.
+- Capacity-monitor schedule: repository Actions API event=schedule returned total_count=2, runs 48304483155 (2026-12-09 12:43:05 UTC) and 48469217372 (2026-12-10 04:04:48 UTC), both success. No newer scheduled run in this complete response. At check around 2026-12-11 00:00 ICT this is a gap of about 13 hours; source of missed triggers unverified. Success conclusion alone is not capacity evidence. Last supervised capacity report 2026-12-10 16:14:54 UTC was OUT_OF_HOST_CAPACITY. Not a current capacity assertion.
+- New pure offline monitor_health.py identifies incomplete/invalid history, stale schedule (>90 minutes, chosen diagnostic threshold, not a retry interval), observed gaps, failed scheduled runs and closed window. Does not replace history_guard.py, establish capacity, dispatch, reset, change cron or enable anything. Not wired into an active watchdog.
+- Exact approved boot size is now 50 GB in approval and structured plan inspection. Unspecified boot remains unverified; VPU must remain 10 for explicit verification. Existing guards and exact scope unchanged otherwise.
+- Zenny targeted offline test run: 109 tests, all PASS, Python 3.15.2. Included existing engine, plan_audit, bounded_autonomy tests and 18 new tests (12 schedule and 6 exact boot). Copied source snapshot from d038c88 to an isolated temporary directory; no OCI API calls. Not a full repository regression, live dry-run or production validation.
+- GitHub CI 48595948794: failure, job 149328499693 had no step or log metadata, log retrieval HTTP 404. Cause not established; budget/quota not verified by this check. Do not infer source failure or enable paid runners. New commit CI requires independent result.
+- Historical PLAN 404 remains unresolved; see diagnostics/PLAN-404.md. No broadened IAM or second PLAN. Production WIF and live execution gates remain blocked. No request sent to external support.

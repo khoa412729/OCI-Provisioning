@@ -64,7 +64,7 @@ def inspect(c,stack,job):
     require(facts['ocpu']==OCPU and facts['ram_gb']==RAM,'PLAN_JSON_SIZE')
     # Unknown defaults are not treated as verified boot settings.
     boot=facts['boot_gb']; vpu=facts['vpu_per_gb']
-    require(boot is None or 0<boot<=BOOT,'PLAN_JSON_BOOT_SIZE')
+    require(boot is None or boot==BOOT,'PLAN_JSON_BOOT_SIZE')
     require(vpu is None or vpu==10,'PLAN_JSON_VPU')
     return {'exact_single_instance_scope':True,'boot_explicitly_verified':boot is not None and vpu is not None,
             'fresh_plan_required':True}

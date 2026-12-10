@@ -83,7 +83,7 @@ def check_approval(a, now, stack_id, start):
         require(a.get(k) is True, 'APPROVAL_' + k.upper())
     issued, expires = utc(a['issued_at']), utc(a['expires_at'])
     require(issued <= now < expires <= issued + timedelta(hours=24), 'APPROVAL_STALE')
-    require(type(a.get('boot_gb')) is int and 0 < a['boot_gb'] <= BOOT, 'BOOT_SIZE')
+    require(type(a.get('boot_gb')) is int and a['boot_gb'] == BOOT, 'BOOT_SIZE')
 
 def verify_scope_variables(values, root, target):
     require(isinstance(target,str) and target != root,'TARGET_COMPARTMENT_SCOPE')
