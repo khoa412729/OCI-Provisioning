@@ -73,3 +73,7 @@ Owner explicitly approved exactly one supervised PLAN using existing ACL-protect
 
 ### Architecture decision — supervised console handoff, 2026-12-09
 User requested architecture simplification after IAM 404. Added read-only supervised_handoff.py and tests, documented owner-console PLAN workflow in SUPERVISED_HANDOFF.md. Existing monitor unchanged; no owner automation, no grants, no retry, no new job, receipt retained. Only a fresh single new PLAN after rejected attempt can qualify; check exact source/log/JSON, 50 GB/10 VPU, live preflight, concurrent state and two-hour expiry. No automatic Apply activation; future owner Console Apply remains separate, pending current billing and specific approval. Automated Apply deferred due IAM/isolation. CI pending.
+
+
+## Supported administration boundary — 2026-12-10
+See [diagnostics/ADMINISTRATION-BOUNDARY.md](diagnostics/ADMINISTRATION-BOUNDARY.md). Governance only: official owner-controlled administration/support, isolated executor, development assurance separated. Existing tool restriction and recovery evidence hold remain unresolved; no alternate activation path, IAM expansion, credential migration, schedule change, PLAN or Apply. Support messages drafted, not submitted. Historical root-stack and private GitHub Free environment setup instructions are superseded; do not execute them as a current activation procedure.

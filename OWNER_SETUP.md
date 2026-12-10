@@ -1,5 +1,7 @@
 # Maximum Bounded Autonomy — consolidated owner setup (VN)
-  
+
+**Historical instructions below are superseded wherever they refer to the root stack, GitHub Free private-repository environment isolation, or API-key provisioning. Do not execute those sections as an activation procedure. Current gates: [Administration boundary](diagnostics/ADMINISTRATION-BOUNDARY.md), [live identity audit](diagnostics/WIF-LIVE-IDENTITY-AUDIT.md).**
+
 Status: BLOCKED_PENDING_SECURE_EXECUTION_BOUNDARY; no policies, secrets, compartment moves, quotas or jobs created. Apply disabled. Keep current stack/network and existing monitor identity untouched. Scope is exactly one ai-runtime-01 A1.Flex 2 OCPU/12 GB in Singapore, 50 GB balanced boot, no account upgrade or paid usage. Do not paste credentials in chat, Git, logs or screenshots.
 
 ## A. One console session — evidence and PLAN-only identity
