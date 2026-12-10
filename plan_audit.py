@@ -57,7 +57,7 @@ def inspect(c,stack,job):
         raw=response if isinstance(response,(str,bytes)) else response.content
         require(len(raw)<=8_000_000,'PLAN_JSON_TOO_LARGE')
         doc=json.loads(raw)
-    facts=safe_plan_facts(doc,c.root,c.ad,literal(config,'subnet_id'),literal(config,'source_id'))
+    facts=safe_plan_facts(doc,c.target_compartment(),c.ad,literal(config,'subnet_id'),literal(config,'source_id'))
     audit('STRUCTURED_PLAN_FACTS',**facts)
     for key in ('name_match','shape_match','compartment_match','ad_match','subnet_match','image_match','image_source','public_ipv4','nsg_ids_empty'):
         require(facts[key] is True,'PLAN_JSON_SCOPE_'+key.upper())

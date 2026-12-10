@@ -11,8 +11,8 @@ from local_plan import LocalPlanOCI, read_profile, WINDOW_START
 from bounded_autonomy import live_preflight, snapshot
 import plan_audit
 
-# Only a new PLAN after the rejected supervised API attempt can qualify.
-AFTER = datetime.fromisoformat('2026-12-09T07:33:01.635000+00:00')
+# Only a new PLAN after the migration preflight can qualify; source pin and scope also checked.
+AFTER = datetime.fromisoformat('2026-12-10T04:11:49.341288+00:00')
 
 # Only for supervised read-only review; engine.py autonomous 2h gate unchanged.
 MAX_REVIEW_AGE = timedelta(hours=24)
@@ -56,7 +56,7 @@ def inspect(c, now, clock=lambda:datetime.now(timezone.utc)):
         raw=response if isinstance(response,(str,bytes)) else response.content
         require(len(raw)<=8000000,'PLAN_JSON_TOO_LARGE')
         doc=json.loads(raw)
-    sizes=plan_audit.safe_plan_facts(doc,c.root,c.ad,plan_audit.literal(config,'subnet_id'),plan_audit.literal(config,'source_id'))
+    sizes=plan_audit.safe_plan_facts(doc,c.target_compartment(),c.ad,plan_audit.literal(config,'subnet_id'),plan_audit.literal(config,'source_id'))
     require(sizes['boot_gb']==50 and sizes['vpu_per_gb']==10,'EXACT_BOOT_REQUIRED')
     c.verify_stack(c.stack)
     require(snapshot(jobs)==snapshot(c.jobs(c.stack)),'CONCURRENT_JOB_CHANGE')

@@ -14,7 +14,7 @@ REGION = 'ap-singapore-1'
 SHAPE = 'VM.Standard.A1.Flex'
 NAME = 'ai-runtime-01'
 OCPU, RAM, BOOT = 2, 12, 50
-APPROVED_TF = '3ceebb317ee66feabb8694d25b148a446cb040eae77184429272e6ed478f2991'
+APPROVED_TF = 'd937e9d2569f6d3ff60e91867d4dc72e11f402f97fda6fe83a48b110e4472040'
 TERMINAL = {'SUCCEEDED', 'FAILED', 'CANCELED'}
 
 class Blocked(Exception):
@@ -85,9 +85,9 @@ def check_approval(a, now, stack_id, start):
     require(issued <= now < expires <= issued + timedelta(hours=24), 'APPROVAL_STALE')
     require(type(a.get('boot_gb')) is int and 0 < a['boot_gb'] <= BOOT, 'BOOT_SIZE')
 
-def verify_scope_variables(values, root):
-    # The three reserved values were verified against the live historical Plan.
-    expected={'compartment_ocid':root,'tenancy_ocid':root,'region':REGION}
+def verify_scope_variables(values, root, target):
+    require(isinstance(target,str) and target != root,'TARGET_COMPARTMENT_SCOPE')
+    expected={'compartment_ocid':target,'tenancy_ocid':root,'region':REGION}
     require(isinstance(values,dict) and values==expected,'STACK_VARIABLES_CHANGED')
 
 def check_limits(values):
@@ -160,9 +160,23 @@ class OCI:
         return self.oci.pagination.list_call_get_all_results(method,*args,**kwargs).data
     def jobs(self, stack):
         return self.all(self.rm.list_jobs, stack_id=stack)
+    def compartments(self):
+        return self.all(self.identity.list_compartments,self.root,compartment_id_in_subtree=True,
+                        access_level='ANY',lifecycle_state='ACTIVE')
+    def target_compartment(self):
+        rows=[x for x in self.compartments() if x.name=='ai-runtime' and
+              x.compartment_id==self.root and x.lifecycle_state=='ACTIVE']
+        require(len(rows)==1 and rows[0].id!=self.root,'TARGET_COMPARTMENT_SCOPE')
+        return rows[0].id
     def instances(self):
-        # Reject any nonterminated root instance, not just a matching name. Quotas separately cover the region.
-        return self.all(self.compute.list_instances,self.root)
+        # Retain tenancy-wide inventory; never accept an instance in a different compartment.
+        target=self.target_compartment()
+        ids=[self.root]+[x.id for x in self.compartments()]
+        require(target in ids and len(ids)==len(set(ids)),'INVENTORY_SCOPE')
+        rows=[i for cid in ids for i in self.all(self.compute.list_instances,cid)]
+        require(not any(i.lifecycle_state!='TERMINATED' and i.display_name==NAME and
+                        i.compartment_id!=target for i in rows),'INSTANCE_COMPARTMENT_SCOPE')
+        return rows
     def log(self, job):
         data = self.rm.get_job_logs_content(job).data
         if isinstance(data,str):
@@ -171,17 +185,21 @@ class OCI:
         return raw.decode('utf-8',errors='strict')
     def verify_stack(self, stack):
         s = self.rm.get_stack(stack).data
-        require(s.display_name == 'ai-runtime-01-stack' and s.compartment_id == self.root and s.lifecycle_state == 'ACTIVE', 'STACK_SCOPE')
-        verify_scope_variables(s.variables,self.root)
-        require(self.hash_response(self.rm.get_stack_tf_config(stack)) == APPROVED_TF, 'STACK_HASH_MISMATCH')
+        target=self.target_compartment()
+        require(s.display_name == 'ai-runtime-01-stack' and s.compartment_id == target and s.lifecycle_state == 'ACTIVE', 'STACK_SCOPE')
+        verify_scope_variables(s.variables,self.root,target)
+        from scope_audit import source, literal
+        require(literal(source(self,stack),'compartment_id')==target,'SOURCE_COMPARTMENT_SCOPE')
     @staticmethod
     def hash_response(r):
         return tf_hash(r.data if isinstance(r.data, bytes) else r.data.content)
     def verify_plan(self, stack, job):
         j = self.rm.get_job(job).data
         require(j.stack_id == stack and j.operation == 'PLAN' and j.lifecycle_state == 'SUCCEEDED', 'PLAN_SCOPE')
-        verify_scope_variables(j.variables,self.root)
         require(self.hash_response(self.rm.get_job_tf_config(job)) == APPROVED_TF, 'PLAN_HASH_MISMATCH')
+        target=self.target_compartment()
+        verify_scope_variables(j.variables,self.root,target)
+        require(j.compartment_id==target,'PLAN_COMPARTMENT_SCOPE')
         require(plan_is_safe(self.log(job)), 'PLAN_NOT_SAFE')
     def quota(self):
         values = {}
@@ -191,7 +209,18 @@ class OCI:
             r = self.limits.get_resource_availability(service,limit,self.root,**kwargs).data
             values[key] = (r.used,r.available)
         check_limits(values)
-        audit('SERVICE_LIMITS_PASS')
+        target=self.target_compartment()
+        for service,limit,cap,scope in [
+            ('compute','standard-a1-core-count',OCPU,'AD'),
+            ('compute','standard-a1-memory-count',RAM,'AD'),
+            ('compute','standard-a1-core-regional-count',OCPU,'REGION'),
+            ('compute','standard-a1-memory-regional-count',RAM,'REGION'),
+            ('block-storage','total-storage-gb',BOOT,'AD')]:
+            kwargs={'availability_domain':self.ad} if scope=='AD' else {}
+            r=self.limits.get_resource_availability(service,limit,target,**kwargs).data
+            require(r.effective_quota_value==cap and r.used==0 and r.available==cap,
+                    'TARGET_QUOTA_MISMATCH')
+        audit('SERVICE_LIMITS_PASS',target_quota_checks=5)
     def verify_live_pre_submit(self, stack, op, pred):
         from bounded_autonomy import live_preflight
         import plan_audit

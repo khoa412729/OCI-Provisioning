@@ -40,17 +40,17 @@ def main():
         return counts
     check('inventory', inventory)
     def stack_plan():
-        stacks=read(c.rm.list_stacks,compartment_id=c.root,display_name='ai-runtime-01-stack',sort_by='DISPLAYNAME')
+        stacks=read(c.rm.list_stacks,compartment_id=c.target_compartment(),display_name='ai-runtime-01-stack',sort_by='DISPLAYNAME')
         active=[s for s in stacks if s.lifecycle_state=='ACTIVE']
         require(len(active)==1,'STACK_NOT_UNIQUE')
         stack=active[0].id
         audit('READ_START',operation='verify_stack')
         current=c.rm.get_stack(stack).data
         audit('STACK_VARIABLE_COUNT',count=len(current.variables or {}))
-        require(current.display_name=='ai-runtime-01-stack' and current.compartment_id==c.root and current.lifecycle_state=='ACTIVE','STACK_SCOPE')
+        require(current.display_name=='ai-runtime-01-stack' and current.compartment_id==c.target_compartment() and current.lifecycle_state=='ACTIVE','STACK_SCOPE')
         variables=current.variables or {}
         # Do not log variable values or unrecognized names.
-        allowed={'tenancy_ocid':c.root,'tenancy':c.root,'compartment_ocid':c.root,'region':REGION}
+        allowed={'tenancy_ocid':c.root,'tenancy':c.root,'compartment_ocid':c.target_compartment(),'region':REGION}
         known=sorted(k for k in variables if k in allowed)
         unknown=len(variables)-len(known)
         matches=all(variables[k]==allowed[k] for k in known)
@@ -89,7 +89,7 @@ def main():
         return {'plan_detail_read':True,'plan_age_hours':round((datetime.now(timezone.utc)-plan.time_created).total_seconds()/3600,2),'fresh_plan_required_before_apply':True}
     check('stack_and_existing_plan',stack_plan)
     def scope_probe(fn):
-        stacks=c.all(c.rm.list_stacks,compartment_id=c.root,display_name='ai-runtime-01-stack')
+        stacks=c.all(c.rm.list_stacks,compartment_id=c.target_compartment(),display_name='ai-runtime-01-stack')
         active=[s for s in stacks if s.lifecycle_state=='ACTIVE']
         require(len(active)==1,'STACK_NOT_UNIQUE')
         c.verify_stack(active[0].id)
@@ -101,7 +101,7 @@ def main():
     check('monthly_cost_read_evidence',lambda: scope_audit.usage(c,'COST'))
     # Reuse the exact machine preflight used before future provisioning submissions.
     def autonomous_preflight():
-        stacks=c.all(c.rm.list_stacks,compartment_id=c.root,display_name='ai-runtime-01-stack')
+        stacks=c.all(c.rm.list_stacks,compartment_id=c.target_compartment(),display_name='ai-runtime-01-stack')
         active=[x for x in stacks if x.lifecycle_state=='ACTIVE']
         require(len(active)==1,'STACK_NOT_UNIQUE')
         return bounded_autonomy.live_preflight(c,active[0].id)
