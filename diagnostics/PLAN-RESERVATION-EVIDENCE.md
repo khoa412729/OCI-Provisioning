@@ -1,0 +1,9 @@
+# PLAN reservation evidence — review-only candidate
+
+Preserve the original exclusive reservation, SDK response (if independently available), Audit reference and all previous assessments. Never delete, rename, reset or rewrite a reservation to obtain another submit. No activation, IAM change, scheduler change or request submission.
+
+Collection procedure: verify reservation hash before/after; obtain original response from independent terminal/SDK evidence, not a copy of the Audit record; normalize request-ID arrays without dropping the original representation; correlate principal, operation, stack, timestamp and both response statuses. Verify audit completeness and inventory/job history separately. Unknown coverage, missing original response, an active or nearby job, a prior successful Apply, conflicting or malformed evidence all hold. The assessment uses asserted evidence fields, not authenticated provenance. Even a complete denial bundle requires independent review and is not a retry authorization. No release or execution path exists.
+
+Historical case (sanitized, 2026-12-11): Audit event and stored Audit reference match after list-aware normalization. One principal CreateJob event, HTTP 404; no nearby or active jobs, no successful Apply at the reviewed snapshot. Original runner audit log did not contain an independent SDK response request ID; audit completeness not established. Original reservation preserved. Current outcome REVIEW_REQUIRED_HOLD. Do not manufacture missing evidence or authorize a retry from these observations.
+
+Run: python -m unittest discover -s tests -p test_plan_reservation_evidence.py -v. Synthetic tests only. This branch is not merged; main and capacity scheduler checkpoint unchanged. No change to local runner, reservation logic, Trust or provisioning.
