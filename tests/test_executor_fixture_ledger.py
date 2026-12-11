@@ -166,5 +166,9 @@ class LedgerTests(unittest.TestCase):
         with sqlite3.connect(self.path) as c:
             row=c.execute("SELECT body FROM fixture_records").fetchone()[0]
         self.assertNotIn(STACK,row);self.assertNotIn(SHA,row)
-        self.assertNotIn("approval",row);self.assertNotIn("claims",row)
+        raw=json.loads(row)
+        self.assertNotIn("approval",raw);self.assertNotIn("claims",raw)
+        self.assertEqual(set(raw), {"fixture_id","request_digest","review_digest","approval_digest",
+                                    "state","event_digest","fixture_events","live_authority","actual_submits"})
+        self.assertRegex(raw["approval_digest"], r"^[0-9a-f]{64}$")
         self.check_no_authority(a)

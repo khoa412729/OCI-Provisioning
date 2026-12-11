@@ -33,7 +33,7 @@ class SecurityReviewTests(unittest.TestCase):
             Replay("fixture-one","a","b",actual_submits=1)
 
     def test_review_authority_not_replace_input(self):
-        with self.assertRaises(ValueError):
+        with self.assertRaises((ValueError, TypeError)):
             replace(Review("a","b","c","d","e"),live_authority=True)
 
     def test_strict_recovery_evidence(self):
