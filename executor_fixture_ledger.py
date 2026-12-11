@@ -15,7 +15,7 @@ import sqlite3
 from executor_replay import Replay, TERMINAL, fingerprint, start, transition
 
 APP_ID = 0x45584632
-VERSION = 1
+VERSION = 2
 STATES = TERMINAL | {"FIXTURE_RESERVED"}
 HEX = re.compile(r"[0-9a-f]{64}")
 FIXTURE_ID = re.compile(r"fixture-[a-z0-9-]{1,48}")
@@ -42,6 +42,8 @@ def valid_replay(x):
          FIXTURE_ID.fullmatch(x.fixture_id) and
          isinstance(x.request_digest, str) and HEX.fullmatch(x.request_digest) and
          isinstance(x.review_digest, str) and HEX.fullmatch(x.review_digest) and
+         isinstance(x.approval_digest, str) and HEX.fullmatch(x.approval_digest) and
+         isinstance(x.state, str) and
          x.state in STATES and x.live_authority is False and
          type(x.actual_submits) is int and x.actual_submits == 0 and
          type(x.fixture_events) is int and x.fixture_events in (0, 1),
@@ -60,12 +62,17 @@ def encode(state):
     return json.dumps(body, sort_keys=True, separators=(",", ":")), fingerprint(body)
 
 def decode(row):
-    fid, digest, body, checksum = row
+    fid, digest, approval_digest, body, checksum = row
     try:
         raw = json.loads(body)
         need(fingerprint(raw) == checksum, "CORRUPT_FIXTURE_CHECKSUM")
+        need(type(raw) is dict and raw.get("live_authority") is False and
+             type(raw.get("actual_submits")) is int and raw["actual_submits"] == 0,
+             "CORRUPT_FIXTURE_AUTHORITY")
+        del raw["live_authority"], raw["actual_submits"]
         x = valid_replay(Replay(**raw))
-        need((x.fixture_id, x.request_digest) == (fid, digest), "CORRUPT_FIXTURE_BINDING")
+        need((x.fixture_id, x.request_digest, x.approval_digest) ==
+             (fid, digest, approval_digest), "CORRUPT_FIXTURE_BINDING")
         return x
     except (TypeError, ValueError, KeyError, AttributeError) as exc:
         raise LedgerError("CORRUPT_FIXTURE_RECORD") from exc
@@ -88,7 +95,7 @@ class FixtureLedger:
             c.execute("PRAGMA application_id=" + str(APP_ID))
             c.execute("PRAGMA user_version=" + str(VERSION))
             c.execute("CREATE TABLE fixture_records (fixture_id TEXT PRIMARY KEY, "
-                      "request_digest TEXT NOT NULL UNIQUE, body TEXT NOT NULL, "
+                      "request_digest TEXT NOT NULL UNIQUE, approval_digest TEXT NOT NULL UNIQUE, body TEXT NOT NULL, "
                       "checksum TEXT NOT NULL)")
             c.commit()
         finally:
@@ -119,7 +126,7 @@ class FixtureLedger:
 
     @staticmethod
     def lookup(c, fid):
-        row = c.execute("SELECT fixture_id,request_digest,body,checksum "
+        row = c.execute("SELECT fixture_id,request_digest,approval_digest,body,checksum "
                         "FROM fixture_records WHERE fixture_id=?", (fid,)).fetchone()
         return decode(row) if row else None
 
@@ -144,14 +151,19 @@ class FixtureLedger:
                 c.execute("UPDATE fixture_records SET body=?,checksum=? WHERE fixture_id=?",
                           (body, checksum, prior.fixture_id))
                 return conflict, "FIXTURE_ID_CONFLICT"
-            row = c.execute("SELECT fixture_id,request_digest,body,checksum "
+            row = c.execute("SELECT fixture_id,request_digest,approval_digest,body,checksum "
                             "FROM fixture_records WHERE request_digest=?",
                             (new.request_digest,)).fetchone()
             if row:
                 return decode(row), "DUPLICATE_REQUEST_HOLD"
+            row = c.execute("SELECT fixture_id,request_digest,approval_digest,body,checksum "
+                            "FROM fixture_records WHERE approval_digest=?",
+                            (new.approval_digest,)).fetchone()
+            if row:
+                return decode(row), "APPROVAL_ALREADY_RESERVED_HOLD"
             body, checksum = encode(new)
-            c.execute("INSERT INTO fixture_records VALUES (?,?,?,?)",
-                      (new.fixture_id, new.request_digest, body, checksum))
+            c.execute("INSERT INTO fixture_records VALUES (?,?,?,?,?)",
+                      (new.fixture_id, new.request_digest, new.approval_digest, body, checksum))
             return new, "FIXTURE_RESERVED"
 
     def record(self, fixture_id, event):

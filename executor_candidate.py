@@ -4,7 +4,7 @@ No SDK client, network request, credential, job submission, activation, storage
 mutation or permission grant. Existing guards are reused as pure functions.
 A metadata or fixture pass is never a live authorization receipt.
 """
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -26,9 +26,9 @@ class Review:
     authorization: str
     quota: str
     recovery: str
-    execution: str = "DISABLED_OFFLINE_ONLY"
-    live_authority: bool = False
-    submits: int = 0
+    execution: str = field(default="DISABLED_OFFLINE_ONLY", init=False)
+    live_authority: bool = field(default=False, init=False)
+    submits: int = field(default=0, init=False)
 
     def receipt(self):
         data = asdict(self)
@@ -74,7 +74,15 @@ def quota_review(limits):
     return "QUOTA_MODEL_MATCH_BILLING_UNVERIFIED"
 
 def recovery_review(evidence):
-    if type(evidence) is not Evidence:
+    if (type(evidence) is not Evidence or
+            not isinstance(evidence.receipt_status, str) or
+            any(type(getattr(evidence, k)) is not bool for k in
+                ("target_matches", "live_readback_verified", "precall_failure_observed",
+                 "audit_read_succeeded", "audit_coverage_verified")) or
+            any(v is not None and type(v) is not bool for v in
+                (evidence.expected_active, evidence.observed_active)) or
+            (evidence.matching_write_count is not None and
+             (type(evidence.matching_write_count) is not int or evidence.matching_write_count < 0))):
         return Assessment.UNKNOWN_HOLD.value
     try:
         result = assess(evidence)

@@ -4,12 +4,13 @@ No adapter callable, SDK, network, secrets, durable writes or actual execution.
 Events and request IDs are fixtures, not trusted live receipts. No return value
 grants authority to submit a job, repeat a request, or clear a real reservation.
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, replace, field
 import hashlib
 import json
 import re
 
-from executor_candidate import Review, review
+from executor_candidate import review
+from reservation_assessment import Evidence
 
 LABEL = "SYNTHETIC_INTEGRATION_ONLY"
 OUTCOMES = frozenset(("SUCCESS", "DENIED", "TIMEOUT", "UNKNOWN"))
@@ -27,12 +28,14 @@ class Replay:
     state: str = "FIXTURE_RESERVED"
     event_digest: str = ""
     fixture_events: int = 0
-    live_authority: bool = False
-    actual_submits: int = 0
+    approval_digest: str = ""
+    live_authority: bool = field(default=False, init=False)
+    actual_submits: int = field(default=0, init=False)
 
     def receipt(self):
         return {"classification": LABEL, "fixture_id": self.fixture_id,
                 "request_digest": self.request_digest, "review_digest": self.review_digest,
+                "approval_digest": self.approval_digest,
                 "state": self.state, "event_digest": self.event_digest,
                 "fixture_events": self.fixture_events, "live_authority": False,
                 "actual_submits": 0}
@@ -43,7 +46,8 @@ def start(fixture_id, request, *, reviewed_stack, reviewed_sha, now):
         return None, "BLOCKED_FIXTURE_ID"
     if (not isinstance(request, dict) or
             not isinstance(reviewed_stack, str) or
-            not reviewed_stack.endswith(".synthetic-fixture")):
+            not reviewed_stack.endswith(".synthetic-fixture") or
+            type(request.get("recovery")) is not Evidence):
         return None, "BLOCKED_FIXTURE_SCOPE"
     checked = review(request, reviewed_stack=reviewed_stack, reviewed_sha=reviewed_sha, now=now)
     if (checked.admission != "FIXTURE_ADMISSION_MATCH" or
@@ -62,7 +66,12 @@ def start(fixture_id, request, *, reviewed_stack, reviewed_sha, now):
         request_digest = fingerprint(envelope)
     except (TypeError, ValueError, KeyError):
         return None, "BLOCKED_FIXTURE_FORMAT"
-    return Replay(fixture_id, request_digest, checked.receipt()["review_digest"]), "FIXTURE_RESERVED"
+    # A normalized approval issuance binds all variants of the same fixture approval.
+    from engine import utc
+    issued = utc(request["approval"]["issued_at"]).isoformat()
+    approval_digest = fingerprint({"stack": reviewed_stack, "operation": "PLAN_ONLY", "issued": issued})
+    return Replay(fixture_id, request_digest, checked.receipt()["review_digest"],
+                  approval_digest=approval_digest), "FIXTURE_RESERVED"
 
 def transition(state, event):
     if type(state) is not Replay:
