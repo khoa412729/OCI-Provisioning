@@ -1,0 +1,7 @@
+# OCI-Executor v0.2 — durable synthetic reservation
+
+Offline development only. FixtureLedger uses a separately created, explicitly named temporary fixture.sqlite3; exclusive creation, schema identification, BEGIN IMMEDIATE, unique request fingerprint, FULL synchronous commits, integrity check and record checksum. The existing pure replay functions supply reservation and receipt rules. Duplicate requests (even different fixture IDs), duplicate receipts, uncertain outcomes and conflicting evidence cannot create a retry. Reopening a reservation returns a hold, not a new lease. Only fixture metadata and digests are stored.
+
+The regression tests use actual local SQLite transactions, concurrent independent connections and separate child processes with abrupt exit before and after commit. They do not model host power loss, remote network calls, cross-host locking, genuine receipt authentication, a production writer or a trusted recovery authorization. SQLite checksums detect incidental corruption, not hostile tampering. No real reservation is opened, changed, reset or released. No new workflow or scheduler, SDK adapter, IAM grant, Trust activation, PLAN or Apply. Keep main pinned. Do not install into isolated OCI-Executor solely on these results.
+
+Run from repository root: python -m unittest discover -s tests -p test_executor_fixture_ledger.py -v . Existing CI runs all tests. IAM 404 and supported Trust recovery remain independent unresolved production gates.
