@@ -1,0 +1,1042 @@
+{
+  "cases": [
+    [
+      "success",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "VERIFIED"
+    ],
+    [
+      "wrong id",
+      {
+        "id": 123,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "RECEIPT_SCOPE_MISMATCH"
+    ],
+    [
+      "wrong sha",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "bad",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "RECEIPT_SCOPE_MISMATCH"
+    ],
+    [
+      "rerun",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 2,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "RECEIPT_SCOPE_MISMATCH"
+    ],
+    [
+      "wrong event",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "schedule",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "RECEIPT_SCOPE_MISMATCH"
+    ],
+    [
+      "wrong repo",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 5
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "RECEIPT_SCOPE_MISMATCH"
+    ],
+    [
+      "wrong time",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:36:39.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "RECEIPT_TIME_MISMATCH"
+    ],
+    [
+      "pending",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      null,
+      null,
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "PENDING"
+    ],
+    [
+      "timeout",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "queued",
+        "conclusion": "success"
+      },
+      null,
+      null,
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796954919000,
+      "RECEIPT_TIMEOUT"
+    ],
+    [
+      "failed",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "RUN_FAILED"
+    ],
+    [
+      "missing jobs",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 0,
+        "jobs": []
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "JOBS_INCOMPLETE"
+    ],
+    [
+      "skipped",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "skipped",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "MONITOR_NOT_SUCCESS"
+    ],
+    [
+      "missing step",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "MONITOR_STEP_UNVERIFIED"
+    ],
+    [
+      "no artifact",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 0,
+        "artifacts": []
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "ARTIFACT_INCOMPLETE"
+    ],
+    [
+      "expired artifact",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": true,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "ARTIFACT_MISMATCH"
+    ],
+    [
+      "wrong artifact sha",
+      {
+        "id": 48691679064,
+        "workflow_id": 446290720,
+        "repository": {
+          "id": 1489214707
+        },
+        "head_repository": {
+          "id": 1489214707
+        },
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "run_attempt": 1,
+        "created_at": "2026-12-11T01:37:40.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "total_count": 1,
+        "jobs": [
+          {
+            "run_id": 48691679064,
+            "name": "monitor",
+            "status": "completed",
+            "conclusion": "success",
+            "steps": [
+              {
+                "name": "Window and persistent circuit breaker",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Check A1 capacity (no launch API)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "total_count": 1,
+        "artifacts": [
+          {
+            "name": "capacity-audit-48691679064",
+            "expired": false,
+            "size_in_bytes": 270,
+            "workflow_run": {
+              "id": 48691679064,
+              "head_sha": "bad",
+              "repository_id": 1489214707
+            }
+          }
+        ]
+      },
+      {
+        "id": 48691679064,
+        "sha": "fb746181e0b828e9131acf8c31e3c57c59ccbe1e",
+        "at": 1796953059000
+      },
+      1796953119000,
+      "ARTIFACT_MISMATCH"
+    ]
+  ],
+  "dispatch": [
+    [
+      200,
+      {
+        "workflow_run_id": 123
+      },
+      123
+    ],
+    [
+      204,
+      null,
+      null
+    ],
+    [
+      403,
+      {
+        "workflow_run_id": 123
+      },
+      null
+    ],
+    [
+      200,
+      {},
+      null
+    ],
+    [
+      200,
+      {
+        "workflow_run_id": "123"
+      },
+      null
+    ],
+    [
+      200,
+      {
+        "workflow_run_id": -1
+      },
+      null
+    ]
+  ]
+}

@@ -1,0 +1,190 @@
+// v1.0 — owner-reviewed bounded monitor fallback, no OCI mutation.
+// Keep the dedicated token in Script Properties. Never paste it into source.
+const F = Object.freeze({
+  repo:'khoa412729/OCI-Provisioning', repoId:1489214707, workflowId:446290720,
+  base:'https://api.github.com/repos/khoa412729/OCI-Provisioning',
+  maxEnd:Date.parse('2026-12-23T02:00:00Z')
+});
+
+function assessFallback(rows,total,now,start,end,lastAttempt,hold) {
+  const M=60000;
+  if (![now,start,end].every(Number.isFinite)||end-start!==14*24*60*M) return 'INVALID_WINDOW';
+  if (now<start||now>=end) return 'WINDOW_CLOSED';
+  if (hold) return 'HOLD';
+  if (!Array.isArray(rows)||!Number.isInteger(total)||rows.length!==total||total>1000) return 'HISTORY_INCOMPLETE';
+  const ids=new Set();let latest=start;
+  for(const x of rows){
+    if (!x||x.workflow_id!==446290720||x.head_branch!=='main'||!['schedule','workflow_dispatch','push'].includes(x.event)||!Number.isInteger(x.id)||ids.has(x.id)) return 'HISTORY_INVALID';
+    ids.add(x.id);
+    const t=Date.parse(x.created_at);
+    if(!Number.isFinite(t)||t<start||t>now) return 'HISTORY_INVALID';
+    if(x.status!=='completed')return 'RUN_PENDING';
+    if(!['success','skipped'].includes(x.conclusion)) return 'CIRCUIT_OPEN';
+    latest=Math.max(latest,t);
+  }
+  if(lastAttempt!==null&&(!Number.isFinite(lastAttempt)||lastAttempt>now)) return 'HISTORY_INVALID';
+  if(lastAttempt!==null&&now-lastAttempt<60*M)return 'COOLDOWN';
+  if(now-latest<60*M)return 'RECENT_RUN';
+  return 'ELIGIBLE';
+}
+
+
+function receiptStatus(run,jobs,artifacts,expected,now){
+  if(!run||run.id!==expected.id||run.workflow_id!==446290720||run.repository?.id!==1489214707||run.head_repository?.id!==1489214707||run.event!=='workflow_dispatch'||run.head_branch!=='main'||run.head_sha!==expected.sha||run.run_attempt!==1) return 'RECEIPT_SCOPE_MISMATCH';
+  const created=Date.parse(run.created_at);
+  if(!Number.isFinite(created)||created<expected.at-5000||created>expected.at+120000||created>now) return 'RECEIPT_TIME_MISMATCH';
+  if(run.status!=='completed')return now-expected.at>30*60000?'RECEIPT_TIMEOUT':'PENDING';
+  if(run.conclusion!=='success')return 'RUN_FAILED';
+  if(jobs?.total_count!==1||jobs.jobs?.length!==1)return 'JOBS_INCOMPLETE';
+  const job=jobs.jobs[0];
+  if(job.run_id!==expected.id||job.name!=='monitor'||job.status!=='completed'||job.conclusion!=='success')return 'MONITOR_NOT_SUCCESS';
+  for(const name of ['Window and persistent circuit breaker','Check A1 capacity (no launch API)','Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02']){
+    const matching=(job.steps||[]).filter(s=>s.name===name);
+    if(matching.length!==1||matching[0].status!=='completed'||matching[0].conclusion!=='success')return 'MONITOR_STEP_UNVERIFIED';
+  }
+  if(artifacts?.total_count!==1||artifacts.artifacts?.length!==1)return 'ARTIFACT_INCOMPLETE';
+  const a=artifacts.artifacts[0];
+  if(a.name!=='capacity-audit-'+expected.id||a.expired!==false||!Number.isInteger(a.size_in_bytes)||a.size_in_bytes<=0||a.workflow_run?.id!==expected.id||a.workflow_run?.head_sha!==expected.sha||a.workflow_run?.repository_id!==1489214707)return 'ARTIFACT_MISMATCH';
+  return 'VERIFIED';
+}
+function dispatchId(status,body){
+  return status===200&&Number.isSafeInteger(body?.workflow_run_id)&&body.workflow_run_id>0?body.workflow_run_id:null;
+}
+
+const PILOT = Object.freeze({id:48691679064,sha:'fb746181e0b828e9131acf8c31e3c57c59ccbe1e',
+  earliest:Date.parse('2026-12-11T01:37:38Z'),latest:Date.parse('2026-12-11T01:37:41Z')});
+const ORIGINAL_START=Date.parse('2026-12-09T02:00:00Z');
+
+function client(p){
+  const token=p.getProperty('OCI_MONITOR_DISPATCH_TOKEN');
+  if(!token)throw Error('TOKEN_MISSING');
+  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'};
+  function request(path,method,payload){
+    const options={method,headers,muteHttpExceptions:true,followRedirects:false};
+    if(payload){options.contentType='application/json';options.payload=JSON.stringify(payload);}
+    return UrlFetchApp.fetch(F.base+path,options);
+  }
+  return {get(path){
+    const q=request(path,'get');
+    if(q.getResponseCode()!==200)throw Error('READ_HTTP_'+q.getResponseCode());
+    return JSON.parse(q.getContentText());
+  },dispatch(){return request('/actions/workflows/'+F.workflowId+'/dispatches','post',{ref:'main'});}};
+}
+function checkScope(c,p){
+  const sha=p.getProperty('APPROVED_MAIN_SHA');
+  if(!/^[a-f0-9]{40}$/.test(sha||''))throw Error('UNAPPROVED_SHA');
+  const repo=c.get(''),w=c.get('/actions/workflows/'+F.workflowId),b=c.get('/branches/main');
+  if(repo.id!==F.repoId||repo.private!==false||repo.archived||repo.disabled||repo.default_branch!=='main'||w.id!==F.workflowId||w.state!=='active'||w.path!=='.github/workflows/capacity.yml'||b.commit.sha!==sha)throw Error('SCOPE_CHANGED');
+  return sha;
+}
+function windowStart(p){
+  const s=Date.parse(p.getProperty('OCI_WINDOW_START')||'');
+  if(s!==ORIGINAL_START||s+14*86400000!==F.maxEnd)throw Error('INVALID_WINDOW');
+  return s;
+}
+function history(c,start){
+  let rows=[],total=null;
+  for(let page=1;page<=10;page++){
+    const h=c.get('/actions/workflows/'+F.workflowId+'/runs?per_page=100&page='+page+'&created='+encodeURIComponent('>='+new Date(start).toISOString()));
+    if(total===null)total=h.total_count;
+    if(!Number.isInteger(total)||total<0||total>1000||h.total_count!==total||!Array.isArray(h.workflow_runs))throw Error('HISTORY_CHANGED');
+    rows=rows.concat(h.workflow_runs);
+    if(rows.length===total)break;
+    if(h.workflow_runs.length<100||rows.length>total)throw Error('HISTORY_INCOMPLETE');
+  }
+  return {rows,total};
+}
+function verifyReceipt(c,e){
+  const run=c.get('/actions/runs/'+e.id);
+  if(run.status!=='completed')return receiptStatus(run,null,null,e,Date.now());
+  return receiptStatus(run,c.get('/actions/runs/'+e.id+'/jobs?per_page=100'),c.get('/actions/runs/'+e.id+'/artifacts?per_page=100'),e,Date.now());
+}
+function ownTriggers(){
+  return ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='schedulerFallbackTick');
+}
+function stopFallback(p,reason){
+  p.setProperties({FALLBACK_ENABLED:'false',FALLBACK_HOLD:reason});
+  console.log(reason);
+}
+function installFallbackSchedule(){
+  // One owner-run installer. No dispatch in installation.
+  const lock=LockService.getScriptLock();if(!lock.tryLock(1000))return;
+  const p=PropertiesService.getScriptProperties();
+  try{
+    if(p.getProperty('FALLBACK_ENABLED')!=='false')throw Error('DISABLE_BEFORE_INSTALL');
+    if(p.getProperty('FALLBACK_HOLD')!=='DISPATCH_ACCEPTED_RECONCILE'||p.getProperty('PENDING_RUN_ID'))throw Error('PILOT_RECEIPT_REQUIRED');
+    const at=Number(p.getProperty('LAST_ATTEMPT_MS'));
+    if(!Number.isFinite(at)||at<PILOT.earliest||at>PILOT.latest)throw Error('PILOT_TIME_MISMATCH');
+    const start=windowStart(p),now=Date.now();
+    if(now<start||now>=F.maxEnd)throw Error('WINDOW_CLOSED');
+    const c=client(p);checkScope(c,p);
+    const proof=verifyReceipt(c,{id:PILOT.id,sha:PILOT.sha,at});
+    if(proof!=='VERIFIED')throw Error(proof);
+    const h=history(c,start);
+    const decision=assessFallback(h.rows,h.total,now,start,F.maxEnd,at,false);
+    if(!['RECENT_RUN','COOLDOWN','ELIGIBLE'].includes(decision))throw Error(decision);
+    if(ownTriggers().length!==0)throw Error('TRIGGER_ALREADY_EXISTS');
+    // Preserve original pilot receipt and timestamp; do not reset history.
+    p.setProperties({PILOT_VERIFIED_RUN:String(PILOT.id),LAST_VERIFIED_RUN:String(PILOT.id)});
+    ScriptApp.newTrigger('schedulerFallbackTick').timeBased().everyMinutes(30).create();
+    p.setProperties({FALLBACK_ENABLED:'true',FALLBACK_VERSION:'1.0'});
+    p.deleteProperty('FALLBACK_HOLD');
+    console.log('PILOT_RECONCILED');
+    console.log('SCHEDULER_INSTALLED_30_MIN');
+  }catch(e){console.log('INSTALL_REVIEW_REQUIRED '+safeReason(e));}
+  finally{lock.releaseLock();}
+}
+function safeReason(e){
+  const s=String(e&&e.message||'');
+  return /^[A-Z][A-Z0-9_]{0,79}$/.test(s)?s:'UNEXPECTED_ERROR';
+}
+function schedulerFallbackTick(){
+  const lock=LockService.getScriptLock();if(!lock.tryLock(1000))return;
+  const p=PropertiesService.getScriptProperties();
+  try{
+    if(p.getProperty('FALLBACK_ENABLED')!=='true'||p.getProperty('FALLBACK_VERSION')!=='1.0')return;
+    const start=windowStart(p),now=Date.now();
+    if(now>=F.maxEnd){
+      stopFallback(p,'WINDOW_CLOSED');
+      ownTriggers().forEach(t=>ScriptApp.deleteTrigger(t));
+      return;
+    }
+    if(now<start){stopFallback(p,'WINDOW_NOT_STARTED');return;}
+    const hold=p.getProperty('FALLBACK_HOLD');
+    if(hold&&hold!=='DISPATCH_ACCEPTED_RECONCILE')return;
+    const c=client(p),sha=checkScope(c,p);
+    const last=Number(p.getProperty('LAST_ATTEMPT_MS'));
+    if(!Number.isFinite(last)||last<PILOT.earliest||last>now)throw Error('INVALID_LAST_ATTEMPT');
+    if(hold==='DISPATCH_ACCEPTED_RECONCILE'){
+      const id=Number(p.getProperty('PENDING_RUN_ID')),pendingSha=p.getProperty('PENDING_SHA');
+      if(!Number.isSafeInteger(id)||id<=0||pendingSha!==sha)throw Error('PENDING_RECEIPT_INVALID');
+      const proof=verifyReceipt(c,{id,sha:pendingSha,at:last});
+      if(proof==='PENDING'){console.log('RECONCILE_PENDING');return;}
+      if(proof!=='VERIFIED'){stopFallback(p,proof);return;}
+      p.setProperty('LAST_VERIFIED_RUN',String(id));
+      p.deleteProperty('PENDING_RUN_ID');p.deleteProperty('PENDING_SHA');
+      p.deleteProperty('FALLBACK_HOLD');
+      console.log('MONITOR_RUN_RECONCILED '+id);
+      return; // Never dispatch on the reconciliation tick.
+    }
+    if(p.getProperty('PENDING_RUN_ID')||p.getProperty('PENDING_SHA')||!p.getProperty('LAST_VERIFIED_RUN'))throw Error('RECEIPT_STATE_INVALID');
+    const h=history(c,start);
+    const result=assessFallback(h.rows,h.total,now,start,F.maxEnd,last,false);
+    console.log(result);
+    if(['RECENT_RUN','COOLDOWN','RUN_PENDING'].includes(result))return;
+    if(result!=='ELIGIBLE'){stopFallback(p,result);return;}
+    // Recheck full history and pinned source immediately before a single POST.
+    const finalHistory=history(c,start),finalNow=Date.now();
+    const final=assessFallback(finalHistory.rows,finalHistory.total,finalNow,start,F.maxEnd,last,false);
+    if(final!=='ELIGIBLE'){if(!['RECENT_RUN','COOLDOWN','RUN_PENDING'].includes(final))stopFallback(p,final);return;}
+    if(checkScope(c,p)!==sha||Date.now()>=F.maxEnd)throw Error('FINAL_SCOPE_CHANGED');
+    p.setProperties({LAST_ATTEMPT_MS:String(Date.now()),FALLBACK_HOLD:'DISPATCH_RESERVED',PENDING_SHA:sha});
+    const response=c.dispatch(),status=response.getResponseCode();
+    let id=null;
+    if(status===200){try{id=dispatchId(status,JSON.parse(response.getContentText()));}catch(e){}}
+    if(id===null){stopFallback(p,'DISPATCH_REVIEW_REQUIRED_HTTP_'+status);return;}
+    p.setProperties({PENDING_RUN_ID:String(id),FALLBACK_HOLD:'DISPATCH_ACCEPTED_RECONCILE'});
+    console.log('DISPATCH_ACCEPTED '+id);
+  }catch(e){stopFallback(p,'ERROR_REVIEW_REQUIRED');console.log(safeReason(e));}
+  finally{lock.releaseLock();}
+}
