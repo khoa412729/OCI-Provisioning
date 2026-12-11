@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '17,47 * * * *'
   workflow_dispatch:
+    inputs:
+      multi_shape:
+        description: 'Also check A1 1/6 and E2 Micro (read only)'
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -45,12 +50,16 @@ jobs:
       - if: steps.gate.outputs.go == 'true'
         name: Check A1 capacity (no launch API)
         env:
+          MULTI_SHAPE: ${{ github.event_name == 'workflow_dispatch' && inputs.multi_shape == true }}
           OCI_USER: ${{ secrets.OCI_USER }}
           OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
           OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
           OCI_KEY_CONTENT: ${{ secrets.OCI_PRIVATE_KEY }}
         run: |
           python3 engine.py monitor
+          if [ "$MULTI_SHAPE" = 'true' ]; then
+            python3 capacity_alternatives.py
+          fi
           cat audit.jsonl >> "$GITHUB_STEP_SUMMARY"
       - if: always() && steps.gate.outputs.go == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
