@@ -1,0 +1,22 @@
+name: Scheduler diagnostic (no OCI)
+on:
+  schedule:
+    - cron: '23,53 1-3 11 12 *'
+permissions: {}
+concurrency:
+  group: scheduler-diagnostic-20261211
+  cancel-in-progress: false
+jobs:
+  canary:
+    if: github.repository == 'khoa412729/OCI-Provisioning' && github.repository_id == '1489214707' && github.ref == 'refs/heads/main' && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Report scheduler delivery only
+        shell: bash
+        run: |
+          if [ "$(date -u +%F)" != "2026-12-11" ]; then
+            echo 'CANARY_WINDOW_CLOSED'
+            exit 0
+          fi
+          printf 'SCHEDULER_CANARY_PASS %s\n' "$(date -u +%FT%TZ)"
