@@ -42,8 +42,10 @@ function schedulerFallbackTick() {
     }
     const approved=p.getProperty('APPROVED_MAIN_SHA');
     if(!/^[a-f0-9]{40}$/.test(approved||'')) throw Error('UNAPPROVED_SHA');
+    const readToken=p.getProperty('OCI_MONITOR_DISPATCH_TOKEN');
+    if(!readToken)throw Error('TOKEN_MISSING');
     function get(path){
-      const q=UrlFetchApp.fetch(F.base+path,{method:'get',followRedirects:false,muteHttpExceptions:true,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'}});
+      const q=UrlFetchApp.fetch(F.base+path,{method:'get',followRedirects:false,muteHttpExceptions:true,headers:{Authorization:'Bearer '+readToken,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'}});
       if(q.getResponseCode()!==200)throw Error('READ_FAILED');
       return JSON.parse(q.getContentText());
     }

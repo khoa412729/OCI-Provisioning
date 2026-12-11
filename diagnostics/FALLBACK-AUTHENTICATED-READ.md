@@ -1,0 +1,5 @@
+# Authenticated scheduler read correction
+
+Owner Apps Script diagnostic at 08:31 ICT 2026-12-11: valid SHA and original window, token present, LAST_ATTEMPT_MS absent, unauthenticated repository GET 200, workflow and branch GET 403. Authenticated diagnostic at 08:33: all three GET 200. This establishes authenticated reads work; the exact reason for unauthenticated 403 is not independently established. No verified dispatch, no reservation in the reported diagnostic, no live capacity result.
+
+Updated template to authenticate GET calls using the existing isolated scheduler token, preserving fixed endpoints, no redirects, all holds, approved SHA, window, reconciliation and existing POST boundary. No permission expansion, token creation, Apps Script deployment, trigger, hold removal, dispatch, OCI mutation, IAM, Trust activation, PLAN or Apply. The owner must update the local script and its approved main SHA after reviewing this change. Before further supervised pilot, verify current run history and reservation state. Do not assume write authorization from read success.
