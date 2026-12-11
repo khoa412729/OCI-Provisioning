@@ -8,6 +8,7 @@ import sys
 from engine import (OCI, APPROVED_TF, REGION, TERMINAL, OCPU, RAM, BOOT,
                     Blocked, audit, require, utc, within_window, decision)
 import scope_audit
+import usage_cost_guard
 import plan_audit
 
 OWNER_GATES=('credentials_verified','iam_verified','always_free_verified','no_upgrade_verified',
@@ -60,10 +61,7 @@ def live_preflight(c,stack):
     require(network_scope_ok(net),'AUTONOMY_NETWORK_SCOPE')
     im=scope_audit.image(c,cfg)
     require(im.get('image_available') is True,'AUTONOMY_IMAGE_UNAVAILABLE')
-    for query in ('USAGE','COST'):
-        usage=scope_audit.usage(c,query)
-        require(usage.get('query_returned') is True and usage.get('nonzero_rows')==0,
-                'AUTONOMY_USAGE_REVIEW_REQUIRED')
+    usage_cost_guard.review(c)
     audit('AUTONOMY_LIVE_PREFLIGHT_PASS',apply_authorized=False,
           owner_evidence_required=True,reporting_latency_unresolved=True)
     return {'machine_preflight_pass':True,'owner_evidence_required':True,'apply_authorized':False}
