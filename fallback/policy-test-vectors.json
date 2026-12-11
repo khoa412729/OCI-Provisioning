@@ -1,0 +1,297 @@
+[
+  [
+    "stale",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T00:59:00.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "ELIGIBLE"
+  ],
+  [
+    "fresh",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T01:31:00.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "RECENT_RUN"
+  ],
+  [
+    "no history",
+    [],
+    0,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "ELIGIBLE"
+  ],
+  [
+    "incomplete",
+    [],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "HISTORY_INCOMPLETE"
+  ],
+  [
+    "failure",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T00:30:00.000Z",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "CIRCUIT_OPEN"
+  ],
+  [
+    "queued",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T00:30:00.000Z",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "RUN_PENDING"
+  ],
+  [
+    "cooldown",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T00:30:00.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    1796952600000,
+    false,
+    "COOLDOWN"
+  ],
+  [
+    "hold",
+    [],
+    0,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    true,
+    "HOLD"
+  ],
+  [
+    "expired",
+    [],
+    0,
+    1797991200000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "WINDOW_CLOSED"
+  ],
+  [
+    "invalid duration",
+    [],
+    0,
+    1796954400000,
+    1796781600000,
+    1797991201000,
+    null,
+    false,
+    "INVALID_WINDOW"
+  ],
+  [
+    "other workflow",
+    [
+      {
+        "id": 1,
+        "workflow_id": 2,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T00:30:00.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "HISTORY_INVALID"
+  ],
+  [
+    "other branch",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "dev",
+        "event": "schedule",
+        "created_at": "2026-12-11T00:30:00.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "HISTORY_INVALID"
+  ],
+  [
+    "duplicate",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T00:30:00.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T00:31:00.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    2,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "HISTORY_INVALID"
+  ],
+  [
+    "future",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T02:01:00.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "HISTORY_INVALID"
+  ],
+  [
+    "old push",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "push",
+        "created_at": "2026-12-11T00:30:00.000Z",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "ELIGIBLE"
+  ],
+  [
+    "unknown outcome",
+    [
+      {
+        "id": 1,
+        "workflow_id": 446290720,
+        "head_branch": "main",
+        "event": "schedule",
+        "created_at": "2026-12-11T00:30:00.000Z",
+        "status": "completed",
+        "conclusion": null
+      }
+    ],
+    1,
+    1796954400000,
+    1796781600000,
+    1797991200000,
+    null,
+    false,
+    "CIRCUIT_OPEN"
+  ]
+]

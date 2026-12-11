@@ -1,0 +1,90 @@
+// Owner-reviewed template only. No installed trigger or live credentials.
+// Dedicated standalone Apps Script; never use the ACC bridge token.
+const F = Object.freeze({
+  repo:'khoa412729/OCI-Provisioning', repoId:1489214707, workflowId:446290720,
+  base:'https://api.github.com/repos/khoa412729/OCI-Provisioning',
+  maxEnd:Date.parse('2026-12-23T02:00:00Z')
+});
+
+function assessFallback(rows,total,now,start,end,lastAttempt,hold) {
+  const M=60000;
+  if (![now,start,end].every(Number.isFinite)||end-start!==14*24*60*M) return 'INVALID_WINDOW';
+  if (now<start||now>=end) return 'WINDOW_CLOSED';
+  if (hold) return 'HOLD';
+  if (!Array.isArray(rows)||!Number.isInteger(total)||rows.length!==total||total>1000) return 'HISTORY_INCOMPLETE';
+  const ids=new Set();let latest=start;
+  for(const x of rows){
+    if (!x||x.workflow_id!==446290720||x.head_branch!=='main'||!['schedule','workflow_dispatch','push'].includes(x.event)||!Number.isInteger(x.id)||ids.has(x.id)) return 'HISTORY_INVALID';
+    ids.add(x.id);
+    const t=Date.parse(x.created_at);
+    if(!Number.isFinite(t)||t<start||t>now) return 'HISTORY_INVALID';
+    if(x.status!=='completed')return 'RUN_PENDING';
+    if(!['success','skipped'].includes(x.conclusion)) return 'CIRCUIT_OPEN';
+    latest=Math.max(latest,t);
+  }
+  if(lastAttempt!==null&&(!Number.isFinite(lastAttempt)||lastAttempt>now)) return 'HISTORY_INVALID';
+  if(lastAttempt!==null&&now-lastAttempt<60*M)return 'COOLDOWN';
+  if(now-latest<60*M)return 'RECENT_RUN';
+  return 'ELIGIBLE';
+}
+
+function schedulerFallbackTick() {
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(1000)) return;
+  let p;
+  try{
+    p=PropertiesService.getScriptProperties();
+    if(p.getProperty('FALLBACK_ENABLED')!=='true'||p.getProperty('FALLBACK_HOLD')) return;
+    const now=Date.now(),start=Date.parse(p.getProperty('OCI_WINDOW_START')||''),
+      end=start+14*86400000;
+    if(!Number.isFinite(start)||end>F.maxEnd||now>=end){
+      p.setProperty('FALLBACK_ENABLED','false'); return;
+    }
+    const approved=p.getProperty('APPROVED_MAIN_SHA');
+    if(!/^[a-f0-9]{40}$/.test(approved||'')) throw Error('UNAPPROVED_SHA');
+    function get(path){
+      const q=UrlFetchApp.fetch(F.base+path,{method:'get',followRedirects:false,muteHttpExceptions:true,headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'}});
+      if(q.getResponseCode()!==200)throw Error('READ_FAILED');
+      return JSON.parse(q.getContentText());
+    }
+    const repo=get(''),workflow=get('/actions/workflows/'+F.workflowId),branch=get('/branches/main');
+    if(repo.id!==F.repoId||repo.private!==false||repo.archived||repo.disabled||repo.default_branch!=='main'||workflow.id!==F.workflowId||workflow.state!=='active'||workflow.path!=='.github/workflows/capacity.yml'||branch.commit.sha!==approved)throw Error('SCOPE_CHANGED');
+    let rows=[],total=null;
+    for(let page=1;page<=10;page++){
+      const h=get('/actions/workflows/'+F.workflowId+'/runs?per_page=100&page='+page+'&created='+encodeURIComponent('>='+new Date(start).toISOString()));
+      if(total===null)total=h.total_count;
+      if(h.total_count!==total||!Array.isArray(h.workflow_runs))throw Error('HISTORY_CHANGED');
+      rows=rows.concat(h.workflow_runs);
+      if(rows.length===total)break;
+      if(h.workflow_runs.length<100)throw Error('HISTORY_INCOMPLETE');
+    }
+    const last=p.getProperty('LAST_ATTEMPT_MS');
+    const decision=assessFallback(rows,total,now,start,end,last===null?null:Number(last),false);
+    console.log(decision);
+    if(decision==='WINDOW_CLOSED'){p.setProperty('FALLBACK_ENABLED','false');return;}
+    if(['INVALID_WINDOW','HISTORY_INCOMPLETE','HISTORY_INVALID','CIRCUIT_OPEN','HOLD'].includes(decision)){p.setProperty('FALLBACK_HOLD',decision);return;}
+    if(decision!=='ELIGIBLE')return;
+    // Credentials are read only from owner-controlled script properties.
+    const token=p.getProperty('OCI_MONITOR_DISPATCH_TOKEN');
+    if(!token)throw Error('TOKEN_MISSING');
+    if(Date.now()>=end||get('/branches/main').commit.sha!==approved)throw Error('FINAL_SCOPE_CHANGED');
+    // Durable reservation BEFORE POST. Ambiguous or rejected responses never auto-retry.
+    p.setProperties({LAST_ATTEMPT_MS:String(Date.now()),FALLBACK_HOLD:'DISPATCH_RESERVED'});
+    const response=UrlFetchApp.fetch(F.base+'/actions/workflows/'+F.workflowId+'/dispatches',{
+      method:'post',contentType:'application/json',payload:JSON.stringify({ref:'main'}),
+      followRedirects:false,muteHttpExceptions:true,
+      headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2026-03-10'}
+    });
+    const status=response.getResponseCode();
+    // No response body or token in logs. A successful API response is NOT capacity evidence.
+    p.setProperty('FALLBACK_HOLD',status===204||status===200?'DISPATCH_ACCEPTED_RECONCILE':'DISPATCH_REVIEW_REQUIRED');
+    console.log('DISPATCH_HTTP_'+status);
+  }catch(e){
+    if(p)p.setProperty('FALLBACK_HOLD','ERROR_REVIEW_REQUIRED');
+    console.log('FALLBACK_ERROR_REVIEW_REQUIRED');
+  }finally{lock.releaseLock();}
+}
+
+// Deliberately no automatic installer, hold-clearer or token-creation function.
+// First acceptance is one supervised dispatch only; no second dispatch until
+// the actual workflow result and the persistent circuit breaker are reviewed.
